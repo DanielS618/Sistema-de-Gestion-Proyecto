@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block titulo %}Participantes — {{ evento.titulo }}{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Participantes <small class="subtitulo">{{ evento.titulo }}</small></h1>
+    <a class="boton boton-secundario" href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">← Volver al evento</a>
+</div>
+
+<section class="tarjeta">
+    <p>
+        {% include "eventos/_estado_badge.html" %} {{ evento.fecha_inicio|fecha_hora }} · {{ evento.ubicacion }}
+    </p>
+    <p><strong>{{ evento.inscritos }}</strong> de <strong>{{ evento.capacidad }}</strong> cupos ocupados ({{ evento.cupos_disponibles }} disponibles)</p>
+    <progress class="barra-cupos" value="{{ evento.inscritos }}" max="{{ evento.capacidad }}" aria-label="Cupos ocupados"></progress>
+</section>
+
+<div class="resumen">
+    {% for nombre, cantidad in resumen.items() %}
+    <div class="resumen-item"><strong>{{ cantidad }}</strong><span>{{ nombre }}s</span></div>
+    {% endfor %}
+</div>
+
+<form class="filtros" method="get" action="{{ url_for('inscripciones.participantes', id_evento=evento.id_evento) }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o correo">
+    <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todas</option>
+        {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
+        {% endfor %}
+    </select>
+    <button class="boton" type="submit">Filtrar</button>
+    <a class="boton boton-secundario" href="{{ url_for('inscripciones.participantes', id_evento=evento.id_evento) }}">Limpiar</a>
+</form>
+
+{% if inscripciones %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Fecha de inscripción</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for insc in inscripciones %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ insc.usuario.nombre }}</td>
+                <td>{{ insc.usuario.correo }}</td>
+                <td>{{ insc.fecha_inscripcion|fecha_hora }}</td>
+                <td>{% include "inscripciones/_estado_badge.html" %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="vacio">No hay participantes para mostrar.</p>
+{% endif %} {% endblock %}

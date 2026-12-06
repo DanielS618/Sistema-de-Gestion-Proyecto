@@ -1,0 +1,24 @@
+{# Botones de cambio de estado (EV-05) y eliminación (EV-04). Requiere `evento`. #} {% if evento.puede_cambiar_a('Cancelado') %}
+<form method="post" action="{{ url_for('eventos.estado', id_evento=evento.id_evento) }}" data-confirmar="¿Cancelar este evento? Dejará de ofrecerse a los participantes.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="estado" value="Cancelado">
+    <button class="boton boton-aviso" type="submit">Cancelar evento</button>
+</form>
+{% endif %} {% if evento.puede_cambiar_a('Finalizado') %}
+<form method="post" action="{{ url_for('eventos.estado', id_evento=evento.id_evento) }}" data-confirmar="¿Marcar este evento como finalizado? Ya no podrá modificarse.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="estado" value="Finalizado">
+    <button class="boton boton-secundario" type="submit">Finalizar</button>
+</form>
+{% endif %} {% if evento.estado == 'Cancelado' and evento.puede_cambiar_a('Publicado') %}
+<form method="post" action="{{ url_for('eventos.estado', id_evento=evento.id_evento) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="estado" value="Publicado">
+    <button class="boton" type="submit">Volver a publicar</button>
+</form>
+{% endif %} {% if not evento.tiene_inscripciones %}
+<form method="post" action="{{ url_for('eventos.eliminar', id_evento=evento.id_evento) }}" data-confirmar="¿Eliminar definitivamente este evento? Esta acción no se puede deshacer.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="boton boton-peligro" type="submit">Eliminar</button>
+</form>
+{% endif %}

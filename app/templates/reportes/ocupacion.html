@@ -1,0 +1,66 @@
+{% extends "base.html" %} {% block titulo %}Inscritos y disponibilidad{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Control y reportes</h1>
+</div>
+{% set activo = 'ocupacion' %} {% include "reportes/_menu.html" %}
+
+<form class="filtros" method="get" action="{{ url_for('reportes.ocupacion') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por título o ubicación">
+    <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
+        {% endfor %}
+    </select>
+    <select name="orden" aria-label="Ordenar por">
+        {% for clave, datos in criterios.items() %}
+            <option value="{{ clave }}" {{ 'selected' if clave == orden }}>{{ datos[0] }}</option>
+        {% endfor %}
+    </select>
+    <button class="boton" type="submit">Aplicar</button>
+    <a class="boton boton-secundario" href="{{ url_for('reportes.ocupacion') }}">Limpiar</a>
+</form>
+
+{% if filas %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Estado</th>
+                <th>Capacidad máxima</th>
+                <th>Inscritos (activos)</th>
+                <th>Espacios restantes</th>
+                <th>Ocupación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %} {% set evento = fila %}
+            <tr>
+                <td><a href="{{ url_for('eventos.detalle', id_evento=fila.id_evento) }}">{{ fila.titulo }}</a><br>
+                    <small>{{ fila.fecha_inicio|fecha_hora }}</small></td>
+                <td>{% include "eventos/_estado_badge.html" %}</td>
+                <td>{{ fila.capacidad }}</td>
+                <td><strong>{{ fila.inscritos }}</strong></td>
+                <td>{% if fila.esta_completo %}<span class="badge badge-cancelada">Completo</span> {% else %}<strong>{{ fila.espacios_restantes }}</strong>{% endif %}</td>
+                <td class="celda-barra">
+                    <progress class="barra-cupos" value="{{ fila.inscritos }}" max="{{ fila.capacidad }}" aria-label="Ocupación"></progress>
+                    <small>{{ fila.porcentaje_ocupacion }}%</small>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Totales ({{ filas|length }} eventos)</th>
+                <th>{{ filas|sum(attribute='capacidad') }}</th>
+                <th>{{ filas|sum(attribute='inscritos') }}</th>
+                <th>{{ filas|sum(attribute='espacios_restantes') }}</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% else %}
+<p class="vacio">No hay eventos que coincidan con los filtros.</p>
+{% endif %} {% endblock %}

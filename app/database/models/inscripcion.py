@@ -1,6 +1,8 @@
-
 from app.database.connection import db
-
+from app.services.validaciones_inscripcion import (
+    INSCRIPCION_ACTIVA,
+    motivo_rechazo_cancelacion,
+)
 
 class Inscripcion(db.Model):
     __tablename__ = "Inscripciones"
@@ -48,6 +50,21 @@ class Inscripcion(db.Model):
             name="UQ_Inscripciones_Usuario_Evento"
         ),
     )
+
+    @property
+    def esta_activa(self):
+        return self.estado == INSCRIPCION_ACTIVA
+
+    @property
+    def motivo_no_cancelable(self):
+        """None si la inscripción se puede cancelar; si no, el motivo."""
+        return motivo_rechazo_cancelacion(
+            self.estado, self.evento.estado, self.evento.fecha_inicio
+        )
+
+    @property
+    def puede_cancelarse(self):
+        return self.motivo_no_cancelable is None
 
     def __repr__(self):
         return f"<Inscripcion {self.id_inscripcion}>"

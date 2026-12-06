@@ -1,0 +1,70 @@
+{% extends "base.html" %} {% block titulo %}Resumen general{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Control y reportes</h1>
+</div>
+{% set activo = 'resumen' %} {% include "reportes/_menu.html" %}
+
+<div class="tarjetas-resumen">
+    <div class="dato-grande"><strong>{{ resumen.total_eventos }}</strong><span>Eventos</span></div>
+    <div class="dato-grande"><strong>{{ resumen.participantes_unicos }}</strong><span>Participantes distintos</span></div>
+    <div class="dato-grande"><strong>{{ resumen.inscripciones_activas }}</strong><span>Inscripciones activas</span></div>
+    <div class="dato-grande"><strong>{{ resumen.inscripciones_canceladas }}</strong><span>Inscripciones canceladas</span></div>
+    <div class="dato-grande"><strong>{{ resumen.inscripciones_totales }}</strong><span>Inscripciones totales</span></div>
+    <div class="dato-grande"><strong>{{ resumen.eventos_completos }}</strong><span>Eventos completos</span></div>
+</div>
+
+<div class="dos-columnas">
+    <section class="tarjeta">
+        <h2>Eventos por estado</h2>
+        <table class="tabla">
+            <tbody>
+                {% for estado, cantidad in resumen.eventos_por_estado.items() %}
+                <tr>
+                    <td><span class="badge badge-{{ estado|lower }}">{{ estado }}</span></td>
+                    <td><strong>{{ cantidad }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Eventos publicados</h2>
+        <p><strong>{{ resumen.inscritos_publicados }}</strong> inscritos de
+            <strong>{{ resumen.capacidad_publicada }}</strong> cupos ({{ resumen.espacios_publicados }} espacios restantes)</p>
+        <progress class="barra-cupos" value="{{ resumen.inscritos_publicados }}" max="{{ resumen.capacidad_publicada if resumen.capacidad_publicada else 1 }}" aria-label="Ocupación de eventos publicados"></progress>
+        <p class="subtitulo-bloque">Ocupación: {{ resumen.ocupacion_publicada }}%</p>
+    </section>
+</div>
+
+<section class="tarjeta">
+    <h2>Eventos publicados con mayor ocupación</h2>
+    {% if destacados %}
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Evento</th>
+                    <th>Inscritos</th>
+                    <th>Ocupación</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in destacados %}
+                <tr>
+                    <td><a href="{{ url_for('eventos.detalle', id_evento=fila.id_evento) }}">{{ fila.titulo }}</a></td>
+                    <td>{{ fila.inscritos }} / {{ fila.capacidad }}</td>
+                    <td class="celda-barra">
+                        <progress class="barra-cupos" value="{{ fila.inscritos }}" max="{{ fila.capacidad }}" aria-label="Ocupación"></progress>
+                        <small>{{ fila.porcentaje_ocupacion }}%</small>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="vacio">No hay eventos publicados para mostrar.</p>
+    {% endif %}
+</section>
+{% endblock %}

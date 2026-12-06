@@ -1,0 +1,6 @@
+{# Pestañas de navegación entre reportes. Requiere la variable `activo`. #}
+<nav class="pestanas" aria-label="Reportes">
+    <a class="{{ 'activa' if activo == 'resumen' }}" href="{{ url_for('reportes.resumen') }}">Resumen general</a>
+    <a class="{{ 'activa' if activo == 'ocupacion' }}" href="{{ url_for('reportes.ocupacion') }}">Inscritos y disponibilidad</a>
+    <a class="{{ 'activa' if activo == 'completos' }}" href="{{ url_for('reportes.completos') }}">Eventos completos</a>
+</nav>

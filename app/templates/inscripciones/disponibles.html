@@ -1,0 +1,43 @@
+{% extends "base.html" %} {% block titulo %}Eventos disponibles{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Eventos disponibles</h1>
+    <a class="boton boton-secundario" href="{{ url_for('inscripciones.mis_inscripciones') }}">Mis inscripciones</a>
+</div>
+
+{% if eventos %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Inicio</th>
+                <th>Ubicación</th>
+                <th>Cupos libres</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td><a href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">{{ evento.titulo }}</a></td>
+                <td>{{ evento.fecha_inicio|fecha_hora }}</td>
+                <td>{{ evento.ubicacion }}</td>
+                <td>{{ evento.cupos_disponibles }} de {{ evento.capacidad }}</td>
+                <td class="acciones">
+                    {% if evento.id_evento in ids_inscrito %}
+                    <span class="badge badge-activa">Inscrito</span> {% elif evento.esta_lleno %}
+                    <span class="badge badge-cancelada">Lleno</span> {% else %}
+                    <form class="en-linea" method="post" action="{{ url_for('inscripciones.inscribirse', id_evento=evento.id_evento) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="boton boton-pequeno" type="submit">Inscribirme</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="vacio">Por ahora no hay eventos disponibles.</p>
+{% endif %} {% endblock %}

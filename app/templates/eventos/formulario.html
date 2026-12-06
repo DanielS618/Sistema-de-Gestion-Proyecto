@@ -1,0 +1,49 @@
+{% extends "base.html" %} {% block titulo %}{{ 'Nuevo evento' if modo == 'crear' else 'Editar evento' }}{% endblock %} {% block contenido %}
+<h1>{{ 'Registrar nuevo evento' if modo == 'crear' else 'Modificar evento' }}</h1>
+
+{% if errores %}
+<div class="alerta alerta-error" role="alert">
+    <strong>Corrija lo siguiente:</strong>
+    <ul>{% for e in errores %}
+        <li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form class="formulario" method="post" id="form-evento" novalidate action="{{ url_for('eventos.nuevo') if modo == 'crear' else url_for('eventos.editar', id_evento=evento.id_evento) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Título *
+        <input type="text" name="titulo" maxlength="150" required value="{{ valores.get('titulo', '') }}">
+    </label>
+
+    <label>Descripción
+        <textarea name="descripcion" rows="5" maxlength="4000">{{ valores.get('descripcion', '') }}</textarea>
+    </label>
+
+    <div class="fila">
+        <label>Fecha y hora de inicio *
+            <input type="datetime-local" name="fecha_inicio" required value="{{ valores.get('fecha_inicio', '') }}">
+        </label>
+        <label>Fecha y hora de fin *
+            <input type="datetime-local" name="fecha_fin" required value="{{ valores.get('fecha_fin', '') }}">
+        </label>
+    </div>
+
+    <label>Ubicación *
+        <input type="text" name="ubicacion" maxlength="200" required value="{{ valores.get('ubicacion', '') }}">
+    </label>
+
+    <label>Capacidad máxima *
+        <input type="number" name="capacidad" min="{{ evento.inscritos if modo == 'editar' and evento.inscritos > 0 else 1 }}"
+               max="100000" required value="{{ valores.get('capacidad', '') }}">
+        {% if modo == 'editar' and evento.inscritos %}
+            <small>Hay {{ evento.inscritos }} inscritos; la capacidad no puede ser menor.</small>
+        {% endif %}
+    </label>
+
+    <div class="acciones-form">
+        <button class="boton" type="submit">{{ 'Crear evento' if modo == 'crear' else 'Guardar cambios' }}</button>
+        <a class="boton boton-secundario" href="{{ url_for('eventos.lista') if modo == 'crear' else url_for('eventos.detalle', id_evento=evento.id_evento) }}">Volver</a>
+    </div>
+</form>
+{% endblock %}

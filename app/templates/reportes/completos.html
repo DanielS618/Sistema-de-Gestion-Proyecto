@@ -1,0 +1,52 @@
+{% extends "base.html" %} {% block titulo %}Eventos completos{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Control y reportes</h1>
+</div>
+{% set activo = 'completos' %} {% include "reportes/_menu.html" %}
+
+<form class="filtros" method="get" action="{{ url_for('reportes.completos') }}">
+    <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
+        {% endfor %}
+    </select>
+    <button class="boton" type="submit">Aplicar</button>
+    <a class="boton boton-secundario" href="{{ url_for('reportes.completos') }}">Limpiar</a>
+</form>
+
+<p class="nota">Eventos que alcanzaron su capacidad máxima (sin espacios disponibles).</p>
+
+{% if filas %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Estado</th>
+                <th>Inicio</th>
+                <th>Ubicación</th>
+                <th>Inscritos / Capacidad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %} {% set evento = fila %}
+            <tr>
+                <td><a href="{{ url_for('eventos.detalle', id_evento=fila.id_evento) }}">{{ fila.titulo }}</a></td>
+                <td>{% include "eventos/_estado_badge.html" %}</td>
+                <td>{{ fila.fecha_inicio|fecha_hora }}</td>
+                <td>{{ fila.ubicacion }}</td>
+                <td><strong>{{ fila.inscritos }}</strong> / {{ fila.capacidad }}</td>
+                <td class="acciones">
+                    <a class="boton boton-pequeno" href="{{ url_for('inscripciones.participantes', id_evento=fila.id_evento) }}">Ver participantes</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="nota">Total: {{ filas|length }} evento(s) completo(s).</p>
+{% else %}
+<p class="vacio">Ningún evento ha alcanzado su capacidad máxima.</p>
+{% endif %} {% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %} {% block titulo %}{{ evento.titulo }}{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>{{ evento.titulo }} {% include "eventos/_estado_badge.html" %}</h1>
+    <a class="boton boton-secundario" href="{{ url_for('eventos.lista') }}">← Volver a la lista</a>
+</div>
+
+<section class="tarjeta">
+    <dl class="datos">
+        <dt>Descripción</dt>
+        <dd>{{ evento.descripcion or 'Sin descripción.' }}</dd>
+
+        <dt>Inicio</dt>
+        <dd>{{ evento.fecha_inicio|fecha_hora }}</dd>
+        <dt>Fin</dt>
+        <dd>{{ evento.fecha_fin|fecha_hora }}</dd>
+        <dt>Ubicación</dt>
+        <dd>{{ evento.ubicacion }}</dd>
+        <dt>Capacidad</dt>
+        <dd>{{ evento.capacidad }} participantes</dd>
+        <dt>Inscritos</dt>
+        <dd>{{ evento.inscritos }}</dd>
+        <dt>Cupos disponibles</dt>
+        <dd>{{ evento.cupos_disponibles }}{% if evento.esta_lleno %} (evento lleno){% endif %}</dd>
+        <dt>Organizador</dt>
+        <dd>{{ evento.organizador.nombre }}</dd>
+        <dt>Creado el</dt>
+        <dd>{{ evento.fecha_creacion|fecha_hora }}</dd>
+    </dl>
+</section>
+
+{% if es_gestor %}
+<section class="acciones-evento">
+    {% if evento.estado != 'Finalizado' %}
+    <a class="boton" href="{{ url_for('eventos.editar', id_evento=evento.id_evento) }}">Editar</a> {% endif %} {% include "eventos/_acciones_estado.html" %}
+</section>
+
+<section class="tarjeta">
+    <h2>Participantes inscritos ({{ evento.inscritos }})</h2>
+    {% if evento.inscripciones_activas %}
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Fecha de inscripción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in evento.inscripciones_activas %}
+                <tr>
+                    <td>{{ i.usuario.nombre }}</td>
+                    <td>{{ i.usuario.correo }}</td>
+                    <td>{{ i.fecha_inscripcion|fecha_hora }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="vacio">Aún no hay participantes inscritos.</p>
+    {% endif %}
+</section>
+{% endif %} {% endblock %}

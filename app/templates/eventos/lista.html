@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% block titulo %}Mis eventos{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Mis eventos</h1>
+    <a class="boton" href="{{ url_for('eventos.nuevo') }}">+ Nuevo evento</a>
+</div>
+
+<div class="resumen">
+    {% for nombre, cantidad in resumen.items() %}
+    <div class="resumen-item"><strong>{{ cantidad }}</strong><span>{{ nombre }}</span></div>
+    {% endfor %}
+</div>
+
+<form class="filtros" method="get" action="{{ url_for('eventos.lista') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por título o ubicación">
+    <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
+        {% endfor %}
+    </select>
+    <button class="boton" type="submit">Filtrar</button>
+    <a class="boton boton-secundario" href="{{ url_for('eventos.lista') }}">Limpiar</a>
+</form>
+
+{% if eventos %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Inicio</th>
+                <th>Ubicación</th>
+                <th>Cupos</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td><a href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">{{ evento.titulo }}</a></td>
+                <td>{{ evento.fecha_inicio|fecha_hora }}</td>
+                <td>{{ evento.ubicacion }}</td>
+                <td>{{ evento.inscritos }} / {{ evento.capacidad }}</td>
+                <td>{% include "eventos/_estado_badge.html" %}</td>
+                <td class="acciones">
+                    <a class="boton boton-pequeno" href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">Ver</a> {% if evento.estado != 'Finalizado' %}
+                    <a class="boton boton-pequeno boton-secundario" href="{{ url_for('eventos.editar', id_evento=evento.id_evento) }}">Editar</a> {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="vacio">No hay eventos para mostrar. ¡Cree el primero!</p>
+{% endif %} {% endblock %}

@@ -7,6 +7,8 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
+    DEV_SIN_LOGIN = os.getenv("DEV_SIN_LOGIN", "0") == "1"
+    DEV_ROL = os.getenv("DEV_ROL", "Organizador")
 
     DB_SERVER = os.getenv("DB_SERVER", "localhost")
     DB_NAME = os.getenv("DB_NAME", "SistemaGestionEventos")

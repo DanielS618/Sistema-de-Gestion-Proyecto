@@ -1,0 +1,64 @@
+{% extends "base.html" %} {% block titulo %}Mis inscripciones{% endblock %} {% block contenido %}
+<div class="encabezado">
+    <h1>Mis inscripciones</h1>
+    <a class="boton" href="{{ url_for('inscripciones.disponibles') }}">Ver eventos disponibles</a>
+</div>
+
+<div class="resumen">
+    {% for nombre, cantidad in resumen.items() %}
+    <div class="resumen-item"><strong>{{ cantidad }}</strong><span>{{ nombre }}s</span></div>
+    {% endfor %}
+</div>
+
+<form class="filtros" method="get" action="{{ url_for('inscripciones.mis_inscripciones') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por evento o ubicación">
+    <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todas</option>
+        {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
+        {% endfor %}
+    </select>
+    <button class="boton" type="submit">Filtrar</button>
+    <a class="boton boton-secundario" href="{{ url_for('inscripciones.mis_inscripciones') }}">Limpiar</a>
+</form>
+
+{% if inscripciones %}
+<div class="tabla-scroll">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Inicio</th>
+                <th>Ubicación</th>
+                <th>Estado del evento</th>
+                <th>Mi inscripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for insc in inscripciones %} {% set evento = insc.evento %}
+            <tr>
+                <td><a href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">{{ evento.titulo }}</a></td>
+                <td>{{ evento.fecha_inicio|fecha_hora }}</td>
+                <td>{{ evento.ubicacion }}</td>
+                <td>{% include "eventos/_estado_badge.html" %}</td>
+                <td>{% include "inscripciones/_estado_badge.html" %}<br>
+                    <small>{{ insc.fecha_inscripcion|fecha_hora }}</small></td>
+                <td class="acciones">
+                    {% if insc.puede_cancelarse %}
+                    <form class="en-linea" method="post" action="{{ url_for('inscripciones.cancelar', id_inscripcion=insc.id_inscripcion) }}" data-confirmar="¿Cancelar su inscripción en «{{ evento.titulo }}»? Su cupo quedará libre.">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="boton boton-pequeno boton-peligro" type="submit">Cancelar inscripción</button>
+                    </form>
+                    {% elif insc.esta_activa %}
+                    <small>{{ insc.motivo_no_cancelable }}</small> {% else %}
+                    <a class="boton boton-pequeno boton-secundario" href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">Ver evento</a> {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="vacio">No tiene inscripciones para mostrar.</p>
+{% endif %} {% endblock %}
