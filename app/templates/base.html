@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -14,103 +15,358 @@
         {% endblock %}
     </title>
 
+    <!-- Tipografía -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Estilos existentes -->
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/styles.css') }}">
 
+    <!-- Nuevo diseño global -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/layout.css') }}">
+
+    {% block estilos %}{% endblock %}
+
 </head>
 
-<body>
+{% set autenticado = session.get('usuario_id') %}
+{% set rol = session.get('rol', '') %}
+{% set nombre = session.get('nombre', 'Usuario') %}
+{% set endpoint = request.endpoint or '' %}
 
-    <header class="barra">
+<body class="{{ 'app-body' if autenticado else 'public-body' }}">
 
-        <a class="marca" href="{{ url_for('inicio') }}">
-            Gestión de Eventos
+    {% macro enlace_menu(destino, icono, texto, activo=false) %}
+
+        <a href="{{ url_for(destino) }}"
+           class="sidebar-link {{ 'activo' if activo else '' }}"
+           {% if activo %}aria-current="page"{% endif %}>
+
+            <i data-lucide="{{ icono }}"></i>
+
+            <span>{{ texto }}</span>
+
         </a>
 
-        <nav>
-
-            {% if session.get('rol') in ('Organizador', 'Administrador') %}
-
-                <a href="{{ url_for('eventos.lista') }}">
-                    Mis eventos
-                </a>
-
-                <a href="{{ url_for('eventos.nuevo') }}">
-                    Nuevo evento
-                </a>
-
-                <a href="{{ url_for('reportes.resumen') }}">
-                    Reportes
-                </a>
-
-            {% elif session.get('rol') == 'Participante' %}
-
-                <a href="{{ url_for('inscripciones.disponibles') }}">
-                    Eventos disponibles
-                </a>
-
-                <a href="{{ url_for('inscripciones.mis_inscripciones') }}">
-                    Mis inscripciones
-                </a>
-
-            {% endif %}
+    {% endmacro %}
 
 
-            {% if session.get('rol') == 'Administrador' %}
+    {% if autenticado %}
 
-                <a href="{{ url_for('auth.usuarios') }}">
-                    Usuarios
-                </a>
+    <div class="app-layout">
 
-            {% endif %}
+        <!-- Menú lateral -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <a href="{{ url_for('inicio') }}"
+               class="sidebar-brand">
+
+                <div class="brand-icon">
+                    <i data-lucide="calendar-check"></i>
+                </div>
+
+                <div class="brand-text">
+                    <strong>Gestión de</strong>
+                    <span>Eventos</span>
+                </div>
+
+            </a>
+
+            <nav class="sidebar-nav"
+                 aria-label="Menú principal">
+
+                <p class="sidebar-label">GENERAL</p>
+
+                {{ enlace_menu(
+                    'inicio',
+                    'layout-dashboard',
+                    'Inicio',
+                    endpoint == 'inicio'
+                ) }}
 
 
-            {% if session.get('usuario_id') %}
+                {% if rol in ('Administrador', 'Organizador') %}
 
-                <a href="{{ url_for('auth.perfil') }}">
-                    Mi perfil
-                </a>
+                    <p class="sidebar-label">GESTIÓN</p>
 
-                <span class="usuario">
-                    {{ session.get('nombre') }}
-                    ({{ session.get('rol') }})
-                </span>
+                    {{ enlace_menu(
+                        'eventos.lista',
+                        'calendar-days',
+                        'Gestión de eventos',
+                        endpoint.startswith('eventos.')
+                        and endpoint != 'eventos.nuevo'
+                        or endpoint == 'inscripciones.participantes'
+                    ) }}
+
+                    {{ enlace_menu(
+                        'eventos.nuevo',
+                        'calendar-plus',
+                        'Nuevo evento',
+                        endpoint == 'eventos.nuevo'
+                    ) }}
+
+                    {{ enlace_menu(
+                        'reportes.resumen',
+                        'chart-no-axes-combined',
+                        'Reportes',
+                        endpoint.startswith('reportes.')
+                    ) }}
+
+                {% elif rol == 'Participante' %}
+
+                    <p class="sidebar-label">EVENTOS</p>
+
+                    {{ enlace_menu(
+                        'inscripciones.disponibles',
+                        'calendar-days',
+                        'Eventos disponibles',
+                        endpoint in (
+                            'inscripciones.disponibles',
+                            'eventos.detalle'
+                        )
+                    ) }}
+
+                    {{ enlace_menu(
+                        'inscripciones.mis_inscripciones',
+                        'ticket',
+                        'Mis inscripciones',
+                        endpoint == 'inscripciones.mis_inscripciones'
+                    ) }}
+
+                {% endif %}
+
+
+                {% if rol == 'Administrador' %}
+
+                    <p class="sidebar-label">ADMINISTRACIÓN</p>
+
+                    {{ enlace_menu(
+                        'auth.usuarios',
+                        'users-round',
+                        'Usuarios',
+                        endpoint == 'auth.usuarios'
+                    ) }}
+
+                {% endif %}
+
+
+                <p class="sidebar-label">CUENTA</p>
+
+                {{ enlace_menu(
+                    'auth.perfil',
+                    'user-round',
+                    'Mi perfil',
+                    endpoint in (
+                        'auth.perfil',
+                        'auth.editar_perfil'
+                    )
+                ) }}
+
+            </nav>
+
+
+            <div class="sidebar-footer">
+
+                <div class="sidebar-user">
+
+                    <div class="avatar">
+
+                        {{ nombre[:2] | upper }}
+
+                    </div>
+
+                    <div class="sidebar-user-info">
+
+                        <strong>{{ nombre }}</strong>
+
+                        <span>{{ rol }}</span>
+
+                    </div>
+
+                </div>
 
                 <form method="POST"
-                      action="{{ url_for('auth.logout') }}"
-                      class="en-linea">
+                      action="{{ url_for('auth.logout') }}">
 
                     <input type="hidden"
                            name="csrf_token"
                            value="{{ csrf_token() }}">
 
                     <button type="submit"
-                            class="boton boton-peligro boton-pequeno">
+                            class="sidebar-logout">
 
-                        Cerrar sesión
+                        <i data-lucide="log-out"></i>
+
+                        <span>Cerrar sesión</span>
 
                     </button>
 
                 </form>
 
-            {% else %}
+            </div>
 
-                <a href="{{ url_for('auth.login') }}">
+        </aside>
+
+
+        <!-- Fondo del menú móvil -->
+
+        <button type="button"
+                class="sidebar-overlay"
+                id="sidebar-overlay"
+                aria-label="Cerrar menú"
+                hidden>
+        </button>
+
+
+        <!-- Área principal -->
+
+        <div class="app-main">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button type="button"
+                            class="menu-toggle"
+                            id="menu-toggle"
+                            aria-label="Abrir o cerrar menú"
+                            aria-controls="sidebar"
+                            aria-expanded="false">
+
+                        <i data-lucide="menu"></i>
+
+                    </button>
+
+                    <div class="breadcrumb">
+
+                        <span>Gestión de Eventos</span>
+
+                        <i data-lucide="chevron-right"></i>
+
+                        <strong>
+
+                            {% if endpoint == 'inicio' %}
+
+                                Inicio
+
+                            {% elif endpoint == 'inscripciones.participantes' %}
+
+                                Participantes
+
+                            {% elif endpoint.startswith('eventos.') %}
+
+                                Eventos
+
+                            {% elif endpoint.startswith('inscripciones.') %}
+
+                                Inscripciones
+
+                            {% elif endpoint.startswith('reportes.') %}
+
+                                Reportes
+
+                            {% elif endpoint == 'auth.usuarios' %}
+
+                                Usuarios
+
+                            {% elif endpoint.startswith('auth.') %}
+
+                                Mi perfil
+
+                            {% else %}
+
+                                Sistema
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <a href="{{ url_for('auth.perfil') }}"
+                       class="topbar-user">
+
+                        <div class="topbar-user-info">
+
+                            <strong>{{ nombre }}</strong>
+
+                            <span>{{ rol }}</span>
+
+                        </div>
+
+                        <div class="avatar avatar-light">
+
+                            {{ nombre[:2] | upper }}
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </header>
+
+    {% else %}
+
+        <!-- Navegación para visitantes -->
+
+        <header class="public-header">
+
+            <a href="{{ url_for('inicio') }}"
+               class="public-brand">
+
+                <div class="brand-icon">
+                    <i data-lucide="calendar-check"></i>
+                </div>
+
+                <strong>Gestión de Eventos</strong>
+
+            </a>
+
+            <nav class="public-nav">
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="boton boton-secundario">
+
                     Iniciar sesión
+
                 </a>
 
-                <a href="{{ url_for('auth.registro') }}">
+                <a href="{{ url_for('auth.registro') }}"
+                   class="boton">
+
                     Registrarse
+
                 </a>
 
-            {% endif %}
+            </nav>
 
-        </nav>
+        </header>
 
-    </header>
+    {% endif %}
 
 
-    <main class="contenedor">
+    <!-- Contenido de cada módulo -->
+
+    <main class="contenedor {{ 'app-content' if autenticado else 'public-content' }}">
 
         {% with mensajes = get_flashed_messages(with_categories=true) %}
 
@@ -127,19 +383,51 @@
 
         {% endwith %}
 
+
         {% block contenido %}{% endblock %}
 
     </main>
 
 
-    <script src="{{ url_for('static', filename='js/eventos.js') }}">
-    </script>
+    {% if autenticado %}
 
-    <script src="{{ url_for('static', filename='js/auth.js') }}">
-    </script>
+            <footer class="app-footer">
 
-    <script src="{{ url_for('static', filename='js/consultas.js') }}">
-    </script>
+                <span>Sistema de Gestión de Eventos</span>
+
+                <span>Universidad Fidélitas · 2026</span>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Iconos -->
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            defer></script>
+
+    <!-- Scripts existentes -->
+
+    <script src="{{ url_for('static', filename='js/eventos.js') }}"
+            defer></script>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"
+            defer></script>
+
+    <script src="{{ url_for('static', filename='js/consultas.js') }}"
+            defer></script>
+
+    <!-- Nuevo script de navegación -->
+
+    <script src="{{ url_for('static', filename='js/layout.js') }}"
+            defer></script>
+
+    {% block scripts %}{% endblock %}
 
 </body>
 
