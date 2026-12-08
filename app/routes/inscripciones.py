@@ -7,6 +7,10 @@ from app.services.evento_service import ReglaNegocioError
 from app.utils.auth import (ROLES_GESTION, rol_requerido, usuario_actual_id,
                             usuario_actual_rol, validar_csrf)
 from app.services import consulta_service
+from app.services import filtros_inscripciones
+from app.services import filtros_consulta
+from app.services import validaciones_evento as val_evento
+from app.services import filtros_participantes
 
 ROL_PARTICIPANTE = "Participante"
 
@@ -79,23 +83,92 @@ def inscribirse(id_evento):
     return redirect(url_for("inscripciones.mis_inscripciones"))
 
 
-# INS-04 ---------------------------------------------------------------------
+
+# INS-04
 @inscripciones_bp.route("/mis-inscripciones")
 @rol_requerido(ROL_PARTICIPANTE)
 def mis_inscripciones():
+
     texto = request.args.get("q", "")
     estado = request.args.get("estado", "")
-    inscripciones = servicio.listar_mis_inscripciones(
-        usuario_actual_id(), texto, estado
+    estado_evento = request.args.get("estado_evento", "")
+    desde = request.args.get("desde", "")
+    hasta = request.args.get("hasta", "")
+    orden = request.args.get("orden", "recientes")
+
+    try:
+
+        fecha_desde = filtros_consulta.convertir_fecha(desde)
+        fecha_hasta = filtros_consulta.convertir_fecha(hasta)
+
+    except ValueError as error:
+
+        flash(str(error), "error")
+
+        return redirect(
+            url_for("inscripciones.mis_inscripciones")
+        )
+
+    errores = filtros_inscripciones.validar_filtros(
+        fecha_desde,
+        fecha_hasta,
+        estado,
+        estado_evento,
+        orden
     )
+
+    if errores:
+
+        for error in errores:
+            flash(error, "error")
+
+        return redirect(
+            url_for("inscripciones.mis_inscripciones")
+        )
+
+    todas = servicio.listar_mis_inscripciones(
+        usuario_actual_id()
+    )
+
+    resumen = val.resumen_inscripciones(todas)
+
+    completadas = sum(
+        i.esta_activa
+        and i.evento.estado == "Finalizado"
+        for i in todas
+    )
+
+    inscripciones = filtros_inscripciones.aplicar_filtros(
+        todas,
+        texto=texto,
+        estado=estado,
+        estado_evento=estado_evento,
+        desde=fecha_desde,
+        hasta=fecha_hasta,
+        orden=orden
+    )
+
     return render_template(
         "inscripciones/mis_inscripciones.html",
+
         inscripciones=inscripciones,
-        resumen=val.resumen_inscripciones(inscripciones),
+        resumen=resumen,
+        completadas=completadas,
+
+        total_inscripciones=len(todas),
+        total_resultados=len(inscripciones),
+
         estados=val.ESTADOS_INSCRIPCION,
+        estados_evento=val_evento.ESTADOS,
+
         q=texto,
         estado_filtro=estado,
+        estado_evento_filtro=estado_evento,
+        desde=desde,
+        hasta=hasta,
+        orden=orden
     )
+
 
 
 # INS-05 ---------------------------------------------------------------------
@@ -111,22 +184,90 @@ def cancelar(id_inscripcion):
     return redirect(url_for("inscripciones.mis_inscripciones"))
 
 
-# INS-06 ---------------------------------------------------------------------
+
+# INS-06
 @inscripciones_bp.route("/evento/<int:id_evento>/participantes")
 @rol_requerido(*ROLES_GESTION)
 def participantes(id_evento):
+
     evento = evento_service.obtener_evento_gestionable(
-        id_evento, usuario_actual_id(), usuario_actual_rol()
+        id_evento,
+        usuario_actual_id(),
+        usuario_actual_rol()
     )
+
     texto = request.args.get("q", "")
     estado = request.args.get("estado", "")
-    inscripciones = servicio.listar_participantes(evento, texto, estado)
+    desde = request.args.get("desde", "")
+    hasta = request.args.get("hasta", "")
+    orden = request.args.get("orden", "recientes")
+
+    try:
+
+        fecha_desde = filtros_consulta.convertir_fecha(desde)
+        fecha_hasta = filtros_consulta.convertir_fecha(hasta)
+
+    except ValueError as error:
+
+        flash(str(error), "error")
+
+        return redirect(url_for(
+            "inscripciones.participantes",
+            id_evento=id_evento
+        ))
+
+    errores = filtros_participantes.validar_filtros(
+        fecha_desde,
+        fecha_hasta,
+        estado,
+        orden
+    )
+
+    if errores:
+
+        for error in errores:
+            flash(error, "error")
+
+        return redirect(url_for(
+            "inscripciones.participantes",
+            id_evento=id_evento
+        ))
+
+    todas = servicio.listar_participantes(evento)
+
+    resumen = val.resumen_inscripciones(todas)
+
+    inscripciones = filtros_participantes.aplicar_filtros(
+        todas,
+        texto=texto,
+        estado=estado,
+        desde=fecha_desde,
+        hasta=fecha_hasta,
+        orden=orden
+    )
+
+    porcentaje = round(
+        evento.inscritos / evento.capacidad * 100,
+        1
+    ) if evento.capacidad > 0 else 0
+
     return render_template(
         "inscripciones/participantes.html",
+
         evento=evento,
         inscripciones=inscripciones,
-        resumen=val.resumen_inscripciones(evento.inscripciones),
+        resumen=resumen,
+
+        porcentaje=porcentaje,
+        total_participantes=len(todas),
+        total_resultados=len(inscripciones),
+
         estados=val.ESTADOS_INSCRIPCION,
+
         q=texto,
         estado_filtro=estado,
+        desde=desde,
+        hasta=hasta,
+        orden=orden
     )
+

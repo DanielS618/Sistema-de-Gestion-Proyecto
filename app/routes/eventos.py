@@ -7,6 +7,8 @@ from app.services.evento_service import ReglaNegocioError
 from app.utils.auth import (ROLES_GESTION, login_requerido, rol_requerido,
                             usuario_actual_id, usuario_actual_rol,
                             validar_csrf)
+from app.services import filtros_gestion
+from app.services import filtros_consulta
 
 eventos_bp = Blueprint("eventos", __name__, url_prefix="/eventos")
 
@@ -22,23 +24,137 @@ def filtro_fecha_hora(valor):
     return valor.strftime(val.FORMATO_VISTA) if valor else ""
 
 
+
 # EV-02
 @eventos_bp.route("/")
 @rol_requerido(*ROLES_GESTION)
 def lista():
+
     texto = request.args.get("q", "")
+
     estado = request.args.get("estado", "")
-    eventos = servicio.listar_eventos(
-        usuario_actual_id(), usuario_actual_rol(), texto, estado
+
+    desde = request.args.get("desde", "")
+
+    hasta = request.args.get("hasta", "")
+
+    disponibilidad = request.args.get(
+        "disponibilidad",
+        "todos"
     )
+
+    orden = request.args.get(
+        "orden",
+        "recientes"
+    )
+
+
+    try:
+
+        fecha_desde = filtros_consulta.convertir_fecha(
+            desde
+        )
+
+        fecha_hasta = filtros_consulta.convertir_fecha(
+            hasta
+        )
+
+    except ValueError as error:
+
+        flash(str(error), "error")
+
+        return redirect(
+            url_for("eventos.lista")
+        )
+
+
+    errores = filtros_gestion.validar_filtros_gestion(
+
+        fecha_desde,
+
+        fecha_hasta,
+
+        estado,
+
+        disponibilidad,
+
+        orden
+
+    )
+
+
+    if errores:
+
+        for error in errores:
+
+            flash(error, "error")
+
+        return redirect(
+            url_for("eventos.lista")
+        )
+
+
+    todos_eventos = servicio.listar_eventos(
+
+        usuario_actual_id(),
+
+        usuario_actual_rol()
+
+    )
+
+
+    resumen = val.resumen_por_estado(
+        todos_eventos
+    )
+
+
+    eventos = filtros_gestion.aplicar_filtros_gestion(
+
+        todos_eventos,
+
+        texto=texto,
+
+        estado=estado,
+
+        desde=fecha_desde,
+
+        hasta=fecha_hasta,
+
+        disponibilidad=disponibilidad,
+
+        orden=orden
+
+    )
+
+
     return render_template(
+
         "eventos/lista.html",
+
         eventos=eventos,
-        resumen=val.resumen_por_estado(eventos),
+
+        resumen=resumen,
+
+        total_eventos=len(todos_eventos),
+
+        total_resultados=len(eventos),
+
         estados=val.ESTADOS,
+
         q=texto,
+
         estado_filtro=estado,
+
+        desde=desde,
+
+        hasta=hasta,
+
+        disponibilidad=disponibilidad,
+
+        orden=orden
+
     )
+
 
 
 # EV-01

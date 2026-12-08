@@ -1,60 +1,482 @@
-{% extends "base.html" %} {% block titulo %}Participantes — {{ evento.titulo }}{% endblock %} {% block contenido %}
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    Participantes — {{ evento.titulo }}
+{% endblock %}
+
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/catalogos.css') }}">
+
+{% endblock %}
+
+
+{% block contenido %}
+
 <div class="encabezado">
-    <h1>Participantes <small class="subtitulo">{{ evento.titulo }}</small></h1>
-    <a class="boton boton-secundario" href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">← Volver al evento</a>
+
+    <div>
+
+        <h1>Participantes inscritos</h1>
+
+        <p class="subtitulo-bloque">
+
+            Consulta los participantes de tu evento.
+
+        </p>
+
+    </div>
+
+    <a class="boton boton-secundario"
+       href="{{ url_for(
+           'eventos.detalle',
+           id_evento=evento.id_evento
+       ) }}">
+
+        <i data-lucide="arrow-left"></i>
+
+        Volver al evento
+
+    </a>
+
 </div>
 
-<section class="tarjeta">
-    <p>
-        {% include "eventos/_estado_badge.html" %} {{ evento.fecha_inicio|fecha_hora }} · {{ evento.ubicacion }}
-    </p>
-    <p><strong>{{ evento.inscritos }}</strong> de <strong>{{ evento.capacidad }}</strong> cupos ocupados ({{ evento.cupos_disponibles }} disponibles)</p>
-    <progress class="barra-cupos" value="{{ evento.inscritos }}" max="{{ evento.capacidad }}" aria-label="Cupos ocupados"></progress>
+
+<!-- Información del evento -->
+
+<section class="tarjeta participante-evento">
+
+    <div class="participante-evento-header">
+
+        <div class="catalogo-icono azul">
+
+            <i data-lucide="calendar-days"></i>
+
+        </div>
+
+        <div class="participante-evento-titulo">
+
+            <h2>{{ evento.titulo }}</h2>
+
+            <p>
+
+                {{ evento.fecha_inicio | fecha_hora }}
+
+                ·
+
+                {{ evento.ubicacion }}
+
+            </p>
+
+        </div>
+
+        {% include "eventos/_estado_badge.html" %}
+
+    </div>
+
+
+    <div class="evento-cupos">
+
+        <div class="evento-cupos-texto">
+
+            <span>Ocupación del evento</span>
+
+            <strong>
+
+                {{ evento.inscritos }}
+                / {{ evento.capacidad }}
+
+            </strong>
+
+        </div>
+
+        <progress class="barra-cupos"
+                  value="{{ evento.inscritos }}"
+                  max="{{ evento.capacidad }}"
+                  aria-label="Ocupación del evento">
+
+        </progress>
+
+        <div class="catalogo-cupos-info">
+
+            <span>
+
+                {{ evento.cupos_disponibles }}
+                cupos disponibles
+
+            </span>
+
+            <strong>
+
+                {{ porcentaje }}% de ocupación
+
+            </strong>
+
+        </div>
+
+    </div>
+
 </section>
 
-<div class="resumen">
-    {% for nombre, cantidad in resumen.items() %}
-    <div class="resumen-item"><strong>{{ cantidad }}</strong><span>{{ nombre }}s</span></div>
+
+<!-- Indicadores -->
+
+<section class="catalogo-indicadores">
+
+    {% for icono, etiqueta, cantidad, color in [
+
+        (
+            'ticket',
+            'Capacidad total',
+            evento.capacidad,
+            'azul'
+        ),
+
+        (
+            'user-check',
+            'Inscripciones activas',
+            resumen.get('Activa', 0),
+            'verde'
+        ),
+
+        (
+            'user-x',
+            'Inscripciones canceladas',
+            resumen.get('Cancelada', 0),
+            'rojo'
+        ),
+
+        (
+            'armchair',
+            'Cupos disponibles',
+            evento.cupos_disponibles,
+            'violeta'
+        )
+
+    ] %}
+
+        <div class="tarjeta catalogo-indicador">
+
+            <div class="catalogo-icono {{ color }}">
+
+                <i data-lucide="{{ icono }}"></i>
+
+            </div>
+
+            <span>{{ etiqueta }}</span>
+
+            <strong>{{ cantidad }}</strong>
+
+        </div>
+
     {% endfor %}
+
+</section>
+
+
+<!-- Filtros -->
+
+<section class="tarjeta panel-filtros">
+
+    <div class="panel-filtros-titulo">
+
+        <i data-lucide="sliders-horizontal"></i>
+
+        <h2>Buscar y filtrar participantes</h2>
+
+    </div>
+
+    <form method="GET"
+          action="{{ url_for(
+              'inscripciones.participantes',
+              id_evento=evento.id_evento
+          ) }}"
+          class="consulta-formulario"
+          data-formulario-filtros>
+
+        <div class="consulta-busqueda">
+
+            <label for="q">Buscar participante</label>
+
+            <div class="campo-busqueda">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="q"
+                       name="q"
+                       value="{{ q }}"
+                       placeholder="Buscar por nombre o correo...">
+
+            </div>
+
+        </div>
+
+
+        <div class="catalogo-filtros-grid">
+
+            <div>
+
+                <label for="desde">
+
+                    Inscrito desde
+
+                </label>
+
+                <input type="date"
+                       id="desde"
+                       name="desde"
+                       value="{{ desde }}">
+
+            </div>
+
+
+            <div>
+
+                <label for="hasta">
+
+                    Inscrito hasta
+
+                </label>
+
+                <input type="date"
+                       id="hasta"
+                       name="hasta"
+                       value="{{ hasta }}">
+
+            </div>
+
+
+            <div>
+
+                <label for="estado">
+
+                    Estado de inscripción
+
+                </label>
+
+                <select id="estado" name="estado">
+
+                    <option value="">Todos</option>
+
+                    {% for e in estados %}
+
+                        <option value="{{ e }}"
+                            {{ 'selected' if e == estado_filtro }}>
+
+                            {{ e }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label for="orden">Ordenar por</label>
+
+                <select id="orden" name="orden">
+
+                    {% for valor, etiqueta in [
+
+                        ('recientes', 'Más recientes'),
+
+                        ('antiguos', 'Más antiguos'),
+
+                        ('nombre', 'Nombre A-Z'),
+
+                        ('correo', 'Correo A-Z')
+
+                    ] %}
+
+                        <option value="{{ valor }}"
+                            {{ 'selected' if orden == valor }}>
+
+                            {{ etiqueta }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <p class="auth-error"
+           data-error-fechas
+           role="alert"
+           hidden>
+
+            La fecha inicial no puede ser posterior
+            a la fecha final.
+
+        </p>
+
+
+        <div class="acciones-form">
+
+            <button type="submit" class="boton">
+
+                <i data-lucide="search"></i>
+
+                Buscar participantes
+
+            </button>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for(
+                   'inscripciones.participantes',
+                   id_evento=evento.id_evento
+               ) }}">
+
+                <i data-lucide="rotate-ccw"></i>
+
+                Limpiar filtros
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Resultados -->
+
+<div class="catalogo-resultados">
+
+    <span>
+
+        <strong>{{ total_resultados }}</strong>
+        de {{ total_participantes }} participantes
+
+    </span>
+
+    <i data-lucide="layout-grid"></i>
+
 </div>
 
-<form class="filtros" method="get" action="{{ url_for('inscripciones.participantes', id_evento=evento.id_evento) }}">
-    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o correo">
-    <select name="estado" aria-label="Filtrar por estado">
-        <option value="">Todas</option>
-        {% for e in estados %}
-            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
-        {% endfor %}
-    </select>
-    <button class="boton" type="submit">Filtrar</button>
-    <a class="boton boton-secundario" href="{{ url_for('inscripciones.participantes', id_evento=evento.id_evento) }}">Limpiar</a>
-</form>
+
+<!-- Tarjetas de participantes -->
 
 {% if inscripciones %}
-<div class="tabla-scroll">
-    <table class="tabla">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Fecha de inscripción</th>
-                <th>Estado</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for insc in inscripciones %}
-            <tr>
-                <td>{{ loop.index }}</td>
-                <td>{{ insc.usuario.nombre }}</td>
-                <td>{{ insc.usuario.correo }}</td>
-                <td>{{ insc.fecha_inscripcion|fecha_hora }}</td>
-                <td>{% include "inscripciones/_estado_badge.html" %}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+
+<section class="catalogo-participantes">
+
+    {% for insc in inscripciones %}
+
+        <article class="tarjeta participante-card">
+
+            <div class="dato-card-encabezado">
+
+                <div class="participante-avatar">
+
+                    {% for palabra in insc.usuario.nombre.split()[:2] %}
+
+                        {{ palabra[0] | upper }}
+
+                    {%- endfor %}
+
+                </div>
+
+                {% include "inscripciones/_estado_badge.html" %}
+
+            </div>
+
+
+            <div class="participante-identidad">
+
+                <h3>{{ insc.usuario.nombre }}</h3>
+
+                <div class="participante-correo">
+
+                    <i data-lucide="mail"></i>
+
+                    <span>{{ insc.usuario.correo }}</span>
+
+                </div>
+
+            </div>
+
+
+            <div class="participante-registro">
+
+                <span>Fecha de inscripción</span>
+
+                <div>
+
+                    <i data-lucide="calendar"></i>
+
+                    <strong>
+
+                        {{ insc.fecha_inscripcion | fecha_hora }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
 {% else %}
-<p class="vacio">No hay participantes para mostrar.</p>
-{% endif %} {% endblock %}
+
+<section class="tarjeta catalogo-vacio">
+
+    <i data-lucide="users-round"></i>
+
+    <h2>No se encontraron participantes</h2>
+
+    {% if total_participantes %}
+
+        <p>Intenta modificar los filtros de búsqueda.</p>
+
+        <a class="boton boton-secundario"
+           href="{{ url_for(
+               'inscripciones.participantes',
+               id_evento=evento.id_evento
+           ) }}">
+
+            Limpiar filtros
+
+        </a>
+
+    {% else %}
+
+        <p>
+
+            Este evento todavía no tiene
+            participantes inscritos.
+
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/catalogos.js') }}"
+        defer></script>
+
+{% endblock %}

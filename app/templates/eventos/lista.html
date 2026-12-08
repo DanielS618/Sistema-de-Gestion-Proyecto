@@ -1,57 +1,544 @@
-{% extends "base.html" %} {% block titulo %}Mis eventos{% endblock %} {% block contenido %}
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    Gestión de eventos
+{% endblock %}
+
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/catalogos.css') }}">
+
+{% endblock %}
+
+
+{% block contenido %}
+
 <div class="encabezado">
-    <h1>Mis eventos</h1>
-    <a class="boton" href="{{ url_for('eventos.nuevo') }}">+ Nuevo evento</a>
+
+    <div>
+
+        <h1>
+
+            {{ 'Gestión de eventos'
+               if session.get('rol') == 'Administrador'
+               else 'Mis eventos' }}
+
+        </h1>
+
+        <p class="subtitulo-bloque">
+
+            Administra y supervisa tus actividades.
+
+        </p>
+
+    </div>
+
+    <a class="boton"
+       href="{{ url_for('eventos.nuevo') }}">
+
+        <i data-lucide="plus"></i>
+
+        Nuevo evento
+
+    </a>
+
 </div>
 
-<div class="resumen">
-    {% for nombre, cantidad in resumen.items() %}
-    <div class="resumen-item"><strong>{{ cantidad }}</strong><span>{{ nombre }}</span></div>
+
+<!-- Indicadores -->
+
+<section class="catalogo-indicadores">
+
+    {% for icono, etiqueta, cantidad, color in [
+
+        (
+            'calendar-days',
+            'Total de eventos',
+            total_eventos,
+            'azul'
+        ),
+
+        (
+            'circle-check',
+            'Publicados',
+            resumen['Publicado'],
+            'verde'
+        ),
+
+        (
+            'check-circle',
+            'Finalizados',
+            resumen['Finalizado'],
+            'gris'
+        ),
+
+        (
+            'circle-x',
+            'Cancelados',
+            resumen['Cancelado'],
+            'rojo'
+        )
+
+    ] %}
+
+        <div class="tarjeta catalogo-indicador">
+
+            <div class="catalogo-icono {{ color }}">
+
+                <i data-lucide="{{ icono }}"></i>
+
+            </div>
+
+            <span>{{ etiqueta }}</span>
+
+            <strong>{{ cantidad }}</strong>
+
+        </div>
+
     {% endfor %}
+
+</section>
+
+
+<!-- Filtros -->
+
+<section class="tarjeta panel-filtros">
+
+    <div class="panel-filtros-titulo">
+
+        <i data-lucide="sliders-horizontal"></i>
+
+        <h2>Buscar y filtrar eventos</h2>
+
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('eventos.lista') }}"
+          class="consulta-formulario"
+          data-formulario-filtros>
+
+        <div class="consulta-busqueda">
+
+            <label for="q">Buscar evento</label>
+
+            <div class="campo-busqueda">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="q"
+                       name="q"
+                       value="{{ q }}"
+                       placeholder="Buscar por título o ubicación...">
+
+            </div>
+
+        </div>
+
+
+        <div class="catalogo-filtros-grid">
+
+            <div>
+
+                <label for="desde">Fecha inicial</label>
+
+                <input type="date"
+                       id="desde"
+                       name="desde"
+                       value="{{ desde }}">
+
+            </div>
+
+
+            <div>
+
+                <label for="hasta">Fecha final</label>
+
+                <input type="date"
+                       id="hasta"
+                       name="hasta"
+                       value="{{ hasta }}">
+
+            </div>
+
+
+            <div>
+
+                <label for="estado">Estado</label>
+
+                <select id="estado" name="estado">
+
+                    <option value="">
+                        Todos los estados
+                    </option>
+
+                    {% for e in estados %}
+
+                        <option value="{{ e }}"
+                            {{ 'selected' if e == estado_filtro }}>
+
+                            {{ e }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label for="disponibilidad">
+
+                    Disponibilidad
+
+                </label>
+
+                <select id="disponibilidad"
+                        name="disponibilidad">
+
+                    {% for valor, etiqueta in [
+
+                        ('todos', 'Todos'),
+
+                        ('libres', 'Con cupos libres'),
+
+                        ('llenos', 'Sin cupos libres')
+
+                    ] %}
+
+                        <option value="{{ valor }}"
+                            {{ 'selected' if disponibilidad == valor }}>
+
+                            {{ etiqueta }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label for="orden">Ordenar por</label>
+
+                <select id="orden" name="orden">
+
+                    {% for valor, etiqueta in [
+
+                        ('recientes', 'Fecha descendente'),
+
+                        ('proximos', 'Fecha ascendente'),
+
+                        ('nombre', 'Nombre A-Z'),
+
+                        ('cupos', 'Mayor cantidad de cupos libres')
+
+                    ] %}
+
+                        <option value="{{ valor }}"
+                            {{ 'selected' if orden == valor }}>
+
+                            {{ etiqueta }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <p class="auth-error"
+           data-error-fechas
+           role="alert"
+           hidden>
+
+            La fecha inicial no puede ser posterior
+            a la fecha final.
+
+        </p>
+
+
+        <div class="acciones-form">
+
+            <button type="submit" class="boton">
+
+                <i data-lucide="search"></i>
+
+                Buscar eventos
+
+            </button>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('eventos.lista') }}">
+
+                <i data-lucide="rotate-ccw"></i>
+
+                Limpiar filtros
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Resultados -->
+
+<div class="catalogo-resultados">
+
+    <span>
+
+        <strong>{{ total_resultados }}</strong>
+        de {{ total_eventos }} eventos
+
+    </span>
+
+    <i data-lucide="layout-grid"></i>
+
 </div>
 
-<form class="filtros" method="get" action="{{ url_for('eventos.lista') }}">
-    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por título o ubicación">
-    <select name="estado" aria-label="Filtrar por estado">
-        <option value="">Todos los estados</option>
-        {% for e in estados %}
-            <option value="{{ e }}" {{ 'selected' if e == estado_filtro }}>{{ e }}</option>
-        {% endfor %}
-    </select>
-    <button class="boton" type="submit">Filtrar</button>
-    <a class="boton boton-secundario" href="{{ url_for('eventos.lista') }}">Limpiar</a>
-</form>
+
+<!-- Catálogo -->
 
 {% if eventos %}
-<div class="tabla-scroll">
-    <table class="tabla">
-        <thead>
-            <tr>
-                <th>Título</th>
-                <th>Inicio</th>
-                <th>Ubicación</th>
-                <th>Cupos</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for evento in eventos %}
-            <tr>
-                <td><a href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">{{ evento.titulo }}</a></td>
-                <td>{{ evento.fecha_inicio|fecha_hora }}</td>
-                <td>{{ evento.ubicacion }}</td>
-                <td>{{ evento.inscritos }} / {{ evento.capacidad }}</td>
-                <td>{% include "eventos/_estado_badge.html" %}</td>
-                <td class="acciones">
-                    <a class="boton boton-pequeno" href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">Ver</a> {% if evento.estado != 'Finalizado' %}
-                    <a class="boton boton-pequeno boton-secundario" href="{{ url_for('eventos.editar', id_evento=evento.id_evento) }}">Editar</a> {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+
+<section class="catalogo-eventos">
+
+    {% for evento in eventos %}
+
+        <article class="tarjeta evento-card">
+
+            <div class="dato-card-encabezado">
+
+                <div class="catalogo-icono azul">
+
+                    <i data-lucide="calendar-days"></i>
+
+                </div>
+
+                {% include "eventos/_estado_badge.html" %}
+
+            </div>
+
+
+            <div class="evento-card-encabezado">
+
+                <h3>{{ evento.titulo }}</h3>
+
+            </div>
+
+
+            <p class="evento-descripcion">
+
+                {{ (evento.descripcion or
+                    'Sin descripción disponible.')
+                    | truncate(150, true) }}
+
+            </p>
+
+
+            <div class="catalogo-informacion">
+
+                <div>
+
+                    <i data-lucide="calendar"></i>
+
+                    <span>
+
+                        {{ evento.fecha_inicio | fecha_hora }}
+
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <i data-lucide="map-pin"></i>
+
+                    <span>{{ evento.ubicacion }}</span>
+
+                </div>
+
+                {% if session.get('rol') == 'Administrador' %}
+
+                    <div>
+
+                        <i data-lucide="user-round"></i>
+
+                        <span>
+
+                            {{ evento.organizador.nombre }}
+
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% set porcentaje =
+                (evento.inscritos / evento.capacidad * 100)
+                | round(1) %}
+
+            <div class="evento-cupos">
+
+                <div class="evento-cupos-texto">
+
+                    <span>Ocupación</span>
+
+                    <strong>
+
+                        {{ evento.inscritos }}
+                        / {{ evento.capacidad }}
+
+                    </strong>
+
+                </div>
+
+                <progress class="barra-cupos"
+                          value="{{ evento.inscritos }}"
+                          max="{{ evento.capacidad }}"
+                          aria-label="Ocupación del evento">
+
+                </progress>
+
+                <div class="catalogo-cupos-info">
+
+                    <span>
+
+                        {{ evento.cupos_disponibles }}
+                        cupos libres
+
+                    </span>
+
+                    <strong>{{ porcentaje }}%</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="evento-card-acciones">
+
+                <a class="boton boton-secundario"
+                   href="{{ url_for(
+                       'eventos.detalle',
+                       id_evento=evento.id_evento
+                   ) }}">
+
+                    <i data-lucide="eye"></i>
+
+                    Detalles
+
+                </a>
+
+
+                {% if evento.estado != 'Finalizado' %}
+
+                    <a class="boton boton-secundario"
+                       href="{{ url_for(
+                           'eventos.editar',
+                           id_evento=evento.id_evento
+                       ) }}">
+
+                        <i data-lucide="pencil"></i>
+
+                        Editar
+
+                    </a>
+
+                {% endif %}
+
+
+                <a class="boton boton-secundario"
+                   href="{{ url_for(
+                       'inscripciones.participantes',
+                       id_evento=evento.id_evento
+                   ) }}">
+
+                    <i data-lucide="users-round"></i>
+
+                    Participantes
+
+                </a>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
 {% else %}
-<p class="vacio">No hay eventos para mostrar. ¡Cree el primero!</p>
-{% endif %} {% endblock %}
+
+<section class="tarjeta catalogo-vacio">
+
+    <i data-lucide="search-x"></i>
+
+    <h2>No se encontraron eventos</h2>
+
+    <p>
+
+        {% if total_eventos %}
+
+            Intenta modificar los filtros de búsqueda.
+
+        {% else %}
+
+            Crea tu primer evento para comenzar.
+
+        {% endif %}
+
+    </p>
+
+    {% if total_eventos %}
+
+        <a class="boton boton-secundario"
+           href="{{ url_for('eventos.lista') }}">
+
+            Limpiar filtros
+
+        </a>
+
+    {% else %}
+
+        <a class="boton"
+           href="{{ url_for('eventos.nuevo') }}">
+
+            Crear evento
+
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/catalogos.js') }}"
+        defer></script>
+
+{% endblock %}
