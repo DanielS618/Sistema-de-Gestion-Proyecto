@@ -477,3 +477,250 @@ a {
 .tabla tfoot th {
     background: #f3f4f6;
 }
+/* ===== Módulo 1: Usuarios y autenticación ===== */
+
+.auth-tarjeta {
+    max-width: 480px;
+    margin: 40px auto;
+}
+
+.auth-tarjeta h1 {
+    margin-top: 0;
+    color: #1e3a8a;
+}
+
+.auth-tarjeta > p {
+    color: #6b7280;
+}
+
+.auth-formulario {
+    margin-top: 24px;
+}
+
+.auth-formulario .campo {
+    margin-bottom: 18px;
+}
+
+.auth-formulario label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.auth-formulario input:not([type="hidden"]) {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.auth-formulario input:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #2563eb;
+}
+
+.auth-formulario input:disabled {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.auth-formulario small {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280;
+}
+
+.auth-formulario > .boton {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.auth-tarjeta .centrado {
+    padding: 8px 0 0;
+}
+
+.auth-error {
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+.badge-rol {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.form-rol {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-rol select {
+    padding: 7px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.barra nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.barra nav a {
+    margin-right: 0;
+}
+
+@media (max-width: 600px) {
+
+    .auth-tarjeta {
+        margin: 20px auto;
+    }
+
+    .form-rol {
+        flex-wrap: wrap;
+    }
+
+    .barra {
+        padding: 14px 20px;
+    }
+
+    .datos {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== Módulo 4: Consultas y búsquedas ===== */
+
+.consulta-formulario label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.consulta-formulario input,
+.consulta-formulario select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+}
+
+.consulta-formulario input:focus,
+.consulta-formulario select:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #2563eb;
+}
+
+.consulta-busqueda {
+    margin-bottom: 18px;
+}
+
+.consulta-filtros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.catalogo-eventos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.evento-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.evento-card-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.evento-card-encabezado h3 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.evento-descripcion {
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.evento-datos {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.evento-datos dt {
+    font-weight: bold;
+    color: #4b5563;
+}
+
+.evento-datos dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.evento-cupos {
+    padding: 12px;
+    border-radius: 8px;
+    background: #f4f6f9;
+    margin-top: auto;
+}
+
+.evento-cupos-texto {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.evento-card-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.evento-card-acciones form {
+    margin: 0;
+}
+
+@media (max-width: 800px) {
+
+    .consulta-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .catalogo-eventos,
+    .consulta-filtros {
+        grid-template-columns: 1fr;
+    }
+
+}

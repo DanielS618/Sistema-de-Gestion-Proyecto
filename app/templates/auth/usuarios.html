@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block titulo %}Administración de usuarios{% endblock %}
+
+{% block contenido %}
+
+<section class="tarjeta">
+
+    <div class="encabezado">
+        <h1>Administración de usuarios</h1>
+    </div>
+
+    <p>Consulta los usuarios registrados y administra sus roles.</p>
+
+    <div class="resumen">
+        <div class="resumen-item">
+            <strong>{{ usuarios | length }}</strong>
+            <span>Usuarios registrados</span>
+        </div>
+    </div>
+
+    <div class="tabla-scroll">
+
+        <table class="tabla">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo electrónico</th>
+                    <th>Rol actual</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for usuario in usuarios %}
+
+                <tr>
+
+                    <td>{{ usuario.id_usuario }}</td>
+                    <td>{{ usuario.nombre }}</td>
+                    <td>{{ usuario.correo }}</td>
+
+                    <td>
+                        <span class="badge badge-rol">
+                            {{ usuario.rol }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if usuario.id_usuario != session.get('usuario_id') %}
+
+                        <form method="POST"
+                              action="{{ url_for('auth.cambiar_rol', id_usuario=usuario.id_usuario) }}"
+                              class="form-rol"
+                              data-confirmar="¿Desea modificar el rol de este usuario?">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <select name="rol"
+                                    aria-label="Nuevo rol">
+
+                                {% for rol in roles %}
+
+                                <option value="{{ rol }}"
+                                    {% if usuario.rol == rol %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ rol }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit"
+                                    class="boton boton-pequeno">
+                                Guardar
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span class="nota">Tu cuenta</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="vacio">
+                        No existen usuarios registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

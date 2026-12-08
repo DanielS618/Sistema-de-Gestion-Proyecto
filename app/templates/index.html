@@ -1,18 +1,69 @@
-{% extends "base.html" %} {% block contenido %}
+{% extends "base.html" %}
+
+{% block contenido %}
+
 <section class="tarjeta centrado">
+
     <h1>Sistema de Gestión de Eventos</h1>
-    <p>Bienvenido a nuestra plataforma.</p>
-    {% if session.get('rol') in ('Organizador', 'Administrador') %}
-    <p>
-        <a class="boton" href="{{ url_for('eventos.lista') }}">Ir a mis eventos</a>
-        <a class="boton boton-secundario" href="{{ url_for('reportes.resumen') }}">Ver reportes</a>
-    </p>
-    {% elif session.get('rol') == 'Participante' %}
-    <p>
-        <a class="boton" href="{{ url_for('inscripciones.disponibles') }}">Ver eventos disponibles</a>
-        <a class="boton boton-secundario" href="{{ url_for('inscripciones.mis_inscripciones') }}">Mis inscripciones</a>
-    </p>
+
+    {% if session.get('usuario_id') %}
+
+        <p>Bienvenido, {{ session.get('nombre') }}.</p>
+
+    {% else %}
+
+        <p>
+            Organiza eventos, descubre actividades
+            y administra tus inscripciones.
+        </p>
+
     {% endif %}
-    <p><a href="/test-db">Comprobar conexión con SQL Server</a></p>
+
+
+    {% if session.get('rol') in ('Organizador', 'Administrador') %}
+
+        <p>
+            <a class="boton"
+               href="{{ url_for('eventos.lista') }}">
+                Ir a mis eventos
+            </a>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('reportes.resumen') }}">
+                Ver reportes
+            </a>
+        </p>
+
+    {% elif session.get('rol') == 'Participante' %}
+
+        <p>
+            <a class="boton"
+               href="{{ url_for('inscripciones.disponibles') }}">
+                Ver eventos disponibles
+            </a>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('inscripciones.mis_inscripciones') }}">
+                Mis inscripciones
+            </a>
+        </p>
+
+    {% else %}
+
+        <p>
+            <a class="boton"
+               href="{{ url_for('auth.login') }}">
+                Iniciar sesión
+            </a>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('auth.registro') }}">
+                Crear cuenta
+            </a>
+        </p>
+
+    {% endif %}
+
 </section>
+
 {% endblock %}

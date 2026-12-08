@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}Editar perfil{% endblock %}
+
+{% block contenido %}
+
+<section class="tarjeta auth-tarjeta">
+
+    <h1>Editar perfil</h1>
+    <p>Actualiza tu información personal.</p>
+
+    <form method="POST"
+          action="{{ url_for('auth.editar_perfil') }}"
+          class="auth-formulario">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="campo">
+
+            <label for="nombre">Nombre completo</label>
+
+            <input type="text" id="nombre" name="nombre"
+                   value="{{ request.form.get('nombre', usuario.nombre) }}"
+                   minlength="2" maxlength="100" required>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="correo">Correo electrónico</label>
+
+            <input type="email" id="correo" name="correo"
+                   value="{{ request.form.get('correo', usuario.correo) }}"
+                   maxlength="150" required>
+
+        </div>
+
+        <div class="campo">
+
+            <label>Rol actual</label>
+
+            <input type="text" value="{{ usuario.rol }}"
+                   disabled>
+
+            <small>
+                Solo un administrador puede modificar tu rol.
+            </small>
+
+        </div>
+
+        <div class="acciones-form">
+
+            <button type="submit" class="boton">
+                Guardar cambios
+            </button>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('auth.perfil') }}">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

@@ -6,6 +6,7 @@ from app.services import validaciones_inscripcion as val
 from app.services.evento_service import ReglaNegocioError
 from app.utils.auth import (ROLES_GESTION, rol_requerido, usuario_actual_id,
                             usuario_actual_rol, validar_csrf)
+from app.services import consulta_service
 
 ROL_PARTICIPANTE = "Participante"
 
@@ -18,13 +19,51 @@ def proteger_formularios():
         validar_csrf()
 
 
-# Catálogo mínimo para que el participante llegue a inscribirse -------------
+# ---------------- Consultas y búsquedas ----------------
+
 @inscripciones_bp.route("/disponibles")
 @rol_requerido(ROL_PARTICIPANTE)
 def disponibles():
-    eventos, ids_inscrito = servicio.listar_eventos_disponibles(usuario_actual_id())
-    return render_template("inscripciones/disponibles.html",
-                           eventos=eventos, ids_inscrito=ids_inscrito)
+
+    texto = request.args.get("q", "")
+    desde = request.args.get("desde", "")
+    hasta = request.args.get("hasta", "")
+    disponibilidad = request.args.get("disponibilidad", "todos")
+    orden = request.args.get("orden", "fecha")
+
+    try:
+
+        resultado = consulta_service.consultar_eventos(
+            usuario_id=usuario_actual_id(),
+            texto=texto,
+            desde=desde,
+            hasta=hasta,
+            disponibilidad=disponibilidad,
+            orden=orden
+        )
+
+    except consulta_service.ConsultaError as error:
+
+        flash(str(error), "error")
+
+        return redirect(
+            url_for("inscripciones.disponibles")
+        )
+
+    return render_template(
+        "inscripciones/disponibles.html",
+
+        eventos=resultado["eventos"],
+        ids_inscrito=resultado["ids_inscrito"],
+        resumen=resultado["resumen"],
+        total_resultados=resultado["total_resultados"],
+
+        q=texto,
+        desde=desde,
+        hasta=hasta,
+        disponibilidad=disponibilidad,
+        orden=orden
+    )
 
 
 # INS-01 / INS-02 / INS-03 ---------------------------------------------------

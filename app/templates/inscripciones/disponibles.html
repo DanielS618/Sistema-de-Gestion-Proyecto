@@ -1,43 +1,316 @@
-{% extends "base.html" %} {% block titulo %}Eventos disponibles{% endblock %} {% block contenido %}
+{% extends "base.html" %}
+
+{% block titulo %}Eventos disponibles{% endblock %}
+
+{% block contenido %}
+
 <div class="encabezado">
-    <h1>Eventos disponibles</h1>
-    <a class="boton boton-secundario" href="{{ url_for('inscripciones.mis_inscripciones') }}">Mis inscripciones</a>
+
+    <div>
+        <h1>Eventos disponibles</h1>
+        <p class="subtitulo-bloque">
+            Encuentra eventos y reserva tu espacio.
+        </p>
+    </div>
+
+    <a class="boton boton-secundario"
+       href="{{ url_for('inscripciones.mis_inscripciones') }}">
+        Mis inscripciones
+    </a>
+
 </div>
 
-{% if eventos %}
-<div class="tabla-scroll">
-    <table class="tabla">
-        <thead>
-            <tr>
-                <th>Evento</th>
-                <th>Inicio</th>
-                <th>Ubicación</th>
-                <th>Cupos libres</th>
-                <th>Acción</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for evento in eventos %}
-            <tr>
-                <td><a href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">{{ evento.titulo }}</a></td>
-                <td>{{ evento.fecha_inicio|fecha_hora }}</td>
-                <td>{{ evento.ubicacion }}</td>
-                <td>{{ evento.cupos_disponibles }} de {{ evento.capacidad }}</td>
-                <td class="acciones">
-                    {% if evento.id_evento in ids_inscrito %}
-                    <span class="badge badge-activa">Inscrito</span> {% elif evento.esta_lleno %}
-                    <span class="badge badge-cancelada">Lleno</span> {% else %}
-                    <form class="en-linea" method="post" action="{{ url_for('inscripciones.inscribirse', id_evento=evento.id_evento) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="boton boton-pequeno" type="submit">Inscribirme</button>
-                    </form>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+
+<!-- Resumen general -->
+
+<div class="tarjetas-resumen">
+
+    <div class="dato-grande">
+        <strong>{{ resumen.total }}</strong>
+        <span>Eventos publicados</span>
+    </div>
+
+    <div class="dato-grande">
+        <strong>{{ resumen.disponibles }}</strong>
+        <span>Eventos con cupos</span>
+    </div>
+
+    <div class="dato-grande">
+        <strong>{{ resumen.llenos }}</strong>
+        <span>Eventos llenos</span>
+    </div>
+
 </div>
+
+
+<!-- Filtros de búsqueda -->
+
+<section class="tarjeta">
+
+    <h2>Buscar eventos</h2>
+
+    <form method="GET"
+          action="{{ url_for('inscripciones.disponibles') }}"
+          id="form-consultas"
+          class="consulta-formulario">
+
+        <div class="consulta-busqueda">
+
+            <label for="q">Nombre del evento</label>
+
+            <input type="search"
+                   id="q"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="Buscar por nombre...">
+
+        </div>
+
+        <div class="consulta-filtros">
+
+            <div>
+                <label for="desde">Fecha desde</label>
+
+                <input type="date"
+                       id="desde"
+                       name="desde"
+                       value="{{ desde }}">
+            </div>
+
+            <div>
+                <label for="hasta">Fecha hasta</label>
+
+                <input type="date"
+                       id="hasta"
+                       name="hasta"
+                       value="{{ hasta }}">
+            </div>
+
+            <div>
+                <label for="disponibilidad">
+                    Disponibilidad
+                </label>
+
+                <select id="disponibilidad"
+                        name="disponibilidad">
+
+                    <option value="todos"
+                        {% if disponibilidad == 'todos' %}
+                            selected
+                        {% endif %}>
+                        Todos los eventos
+                    </option>
+
+                    <option value="libres"
+                        {% if disponibilidad == 'libres' %}
+                            selected
+                        {% endif %}>
+                        Con cupos libres
+                    </option>
+
+                    <option value="llenos"
+                        {% if disponibilidad == 'llenos' %}
+                            selected
+                        {% endif %}>
+                        Eventos llenos
+                    </option>
+
+                </select>
+            </div>
+
+            <div>
+                <label for="orden">Ordenar por</label>
+
+                <select id="orden" name="orden">
+
+                    <option value="fecha"
+                        {% if orden == 'fecha' %}
+                            selected
+                        {% endif %}>
+                        Fecha de inicio
+                    </option>
+
+                    <option value="nombre"
+                        {% if orden == 'nombre' %}
+                            selected
+                        {% endif %}>
+                        Nombre
+                    </option>
+
+                    <option value="cupos"
+                        {% if orden == 'cupos' %}
+                            selected
+                        {% endif %}>
+                        Mayor cantidad de cupos
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+
+        <p id="error-fechas"
+           class="auth-error"
+           role="alert"
+           hidden>
+            La fecha inicial no puede ser posterior
+            a la fecha final.
+        </p>
+
+        <div class="acciones-form">
+
+            <button type="submit" class="boton">
+                Buscar eventos
+            </button>
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('inscripciones.disponibles') }}">
+                Limpiar filtros
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Resultados -->
+
+<div class="encabezado">
+
+    <h2>Resultados de búsqueda</h2>
+
+    <span class="nota">
+        {{ total_resultados }} eventos encontrados
+    </span>
+
+</div>
+
+
+{% if eventos %}
+
+<div class="catalogo-eventos">
+
+    {% for evento in eventos %}
+
+    <article class="tarjeta evento-card">
+
+        <div class="evento-card-encabezado">
+
+            <h3>{{ evento.titulo }}</h3>
+
+            {% if evento.id_evento in ids_inscrito %}
+
+                <span class="badge badge-activa">
+                    Inscrito
+                </span>
+
+            {% elif evento.esta_lleno %}
+
+                <span class="badge badge-cancelada">
+                    Lleno
+                </span>
+
+            {% else %}
+
+                <span class="badge badge-publicado">
+                    Disponible
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <p class="evento-descripcion">
+            {{ (evento.descripcion or 'Sin descripción.') | truncate(150) }}
+        </p>
+
+        <dl class="evento-datos">
+
+            <dt>Fecha de inicio</dt>
+            <dd>{{ evento.fecha_inicio | fecha_hora }}</dd>
+
+            <dt>Ubicación</dt>
+            <dd>{{ evento.ubicacion }}</dd>
+
+            <dt>Organizador</dt>
+            <dd>{{ evento.organizador.nombre }}</dd>
+
+        </dl>
+
+        <div class="evento-cupos">
+
+            <div class="evento-cupos-texto">
+
+                <span>Cupos disponibles</span>
+
+                <strong>
+                    {{ evento.cupos_disponibles }}
+                    / {{ evento.capacidad }}
+                </strong>
+
+            </div>
+
+            <progress class="barra-cupos"
+                      value="{{ evento.inscritos }}"
+                      max="{{ evento.capacidad }}"
+                      aria-label="Ocupación del evento">
+            </progress>
+
+        </div>
+
+        <div class="evento-card-acciones">
+
+            <a class="boton boton-secundario"
+               href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">
+                Ver detalles
+            </a>
+
+            {% if evento.id_evento not in ids_inscrito
+                  and not evento.esta_lleno %}
+
+                <form method="POST"
+                      action="{{ url_for('inscripciones.inscribirse', id_evento=evento.id_evento) }}"
+                      data-confirmar="¿Desea inscribirse en este evento?">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="boton" type="submit">
+                        Inscribirme
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
 {% else %}
-<p class="vacio">Por ahora no hay eventos disponibles.</p>
-{% endif %} {% endblock %}
+
+<section class="tarjeta centrado">
+
+    <h3>No se encontraron eventos</h3>
+
+    <p class="nota">
+        Intenta modificar los filtros de búsqueda.
+    </p>
+
+    <a class="boton"
+       href="{{ url_for('inscripciones.disponibles') }}">
+        Ver todos los eventos
+    </a>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,7 +1,21 @@
 {% extends "base.html" %} {% block titulo %}{{ evento.titulo }}{% endblock %} {% block contenido %}
 <div class="encabezado">
     <h1>{{ evento.titulo }} {% include "eventos/_estado_badge.html" %}</h1>
-    <a class="boton boton-secundario" href="{{ url_for('eventos.lista') }}">← Volver a la lista</a>
+    {% if session.get('rol') == 'Participante' %}
+
+    <a class="boton boton-secundario"
+       href="{{ url_for('inscripciones.disponibles') }}">
+        ← Volver a eventos disponibles
+    </a>
+
+{% else %}
+
+    <a class="boton boton-secundario"
+       href="{{ url_for('eventos.lista') }}">
+        ← Volver a la lista
+    </a>
+
+{% endif %}
 </div>
 
 <section class="tarjeta">

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registro de usuario{% endblock %}
+
+{% block contenido %}
+
+<section class="tarjeta auth-tarjeta">
+
+    <h1>Crear cuenta</h1>
+    <p>Completa tus datos para registrarte en el sistema.</p>
+
+    <form method="POST"
+          action="{{ url_for('auth.registro') }}"
+          class="auth-formulario"
+          id="form-registro">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="campo">
+            <label for="nombre">Nombre completo</label>
+
+            <input type="text" id="nombre" name="nombre"
+                   minlength="2" maxlength="100"
+                   value="{{ request.form.get('nombre', '') }}"
+                   autocomplete="name" required>
+        </div>
+
+        <div class="campo">
+            <label for="correo">Correo electrónico</label>
+
+            <input type="email" id="correo" name="correo"
+                   maxlength="150"
+                   value="{{ request.form.get('correo', '') }}"
+                   autocomplete="email" required>
+        </div>
+
+        <div class="campo">
+            <label for="contrasena">Contraseña</label>
+
+            <input type="password" id="contrasena"
+                   name="contrasena"
+                   minlength="8" maxlength="128"
+                   autocomplete="new-password" required>
+
+            <small>Mínimo 8 caracteres.</small>
+        </div>
+
+        <div class="campo">
+            <label for="confirmacion">Confirmar contraseña</label>
+
+            <input type="password" id="confirmacion"
+                   name="confirmacion"
+                   minlength="8" maxlength="128"
+                   autocomplete="new-password" required>
+        </div>
+
+        <p id="error-contrasena" class="auth-error"
+           role="alert" hidden>
+            Las contraseñas no coinciden.
+        </p>
+
+        <button type="submit" class="boton">
+            Crear cuenta
+        </button>
+
+    </form>
+
+    <p class="centrado">
+        ¿Ya tienes una cuenta?
+        <a href="{{ url_for('auth.login') }}">
+            Inicia sesión
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

@@ -2,44 +2,145 @@
 <html lang="es">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Sistema de Gestión de Eventos{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block titulo %}
+            Sistema de Gestión de Eventos
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
 </head>
 
 <body>
-    {# --- Franja de desarrollo (BORRAR cuando exista el login real) --- #} {% if config.DEV_SIN_LOGIN and config.DEBUG %}
-    <div class="dev-bar">
-        Modo desarrollo — cambiar de usuario:
-        <a href="{{ url_for('dev.cambiar_usuario', clave='organizador') }}">Organizador</a>
-        <a href="{{ url_for('dev.cambiar_usuario', clave='administrador') }}">Administrador</a>
-        <a href="{{ url_for('dev.cambiar_usuario', clave='participante1') }}">Participante 1</a>
-        <a href="{{ url_for('dev.cambiar_usuario', clave='participante2') }}">Participante 2</a>
-        <a href="{{ url_for('dev.cambiar_usuario', clave='participante3') }}">Participante 3</a>
-    </div>
-    {% endif %}
 
     <header class="barra">
-        <a class="marca" href="{{ url_for('inicio') }}">Gestión de Eventos</a>
+
+        <a class="marca" href="{{ url_for('inicio') }}">
+            Gestión de Eventos
+        </a>
+
         <nav>
+
             {% if session.get('rol') in ('Organizador', 'Administrador') %}
-            <a href="{{ url_for('eventos.lista') }}">Mis eventos</a>
-            <a href="{{ url_for('eventos.nuevo') }}">Nuevo evento</a>
-            <a href="{{ url_for('reportes.resumen') }}">Reportes</a> {% elif session.get('rol') == 'Participante' %}
-            <a href="{{ url_for('inscripciones.disponibles') }}">Eventos disponibles</a>
-            <a href="{{ url_for('inscripciones.mis_inscripciones') }}">Mis inscripciones</a> {% endif %} {% if session.get('usuario_id') %}
-            <span class="usuario">{{ session.get('nombre') }} ({{ session.get('rol') }})</span> {% endif %}
+
+                <a href="{{ url_for('eventos.lista') }}">
+                    Mis eventos
+                </a>
+
+                <a href="{{ url_for('eventos.nuevo') }}">
+                    Nuevo evento
+                </a>
+
+                <a href="{{ url_for('reportes.resumen') }}">
+                    Reportes
+                </a>
+
+            {% elif session.get('rol') == 'Participante' %}
+
+                <a href="{{ url_for('inscripciones.disponibles') }}">
+                    Eventos disponibles
+                </a>
+
+                <a href="{{ url_for('inscripciones.mis_inscripciones') }}">
+                    Mis inscripciones
+                </a>
+
+            {% endif %}
+
+
+            {% if session.get('rol') == 'Administrador' %}
+
+                <a href="{{ url_for('auth.usuarios') }}">
+                    Usuarios
+                </a>
+
+            {% endif %}
+
+
+            {% if session.get('usuario_id') %}
+
+                <a href="{{ url_for('auth.perfil') }}">
+                    Mi perfil
+                </a>
+
+                <span class="usuario">
+                    {{ session.get('nombre') }}
+                    ({{ session.get('rol') }})
+                </span>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}"
+                      class="en-linea">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="boton boton-peligro boton-pequeno">
+
+                        Cerrar sesión
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    Iniciar sesión
+                </a>
+
+                <a href="{{ url_for('auth.registro') }}">
+                    Registrarse
+                </a>
+
+            {% endif %}
+
         </nav>
+
     </header>
 
+
     <main class="contenedor">
-        {% with mensajes = get_flashed_messages(with_categories=true) %} {% for categoria, mensaje in mensajes %}
-        <div class="alerta alerta-{{ categoria }}" role="alert">{{ mensaje }}</div>
-        {% endfor %} {% endwith %} {% block contenido %}{% endblock %}
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+            {% for categoria, mensaje in mensajes %}
+
+                <div class="alerta alerta-{{ categoria }}"
+                     role="alert">
+
+                    {{ mensaje }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block contenido %}{% endblock %}
+
     </main>
 
-    <script src="{{ url_for('static', filename='js/eventos.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/eventos.js') }}">
+    </script>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}">
+    </script>
+
+    <script src="{{ url_for('static', filename='js/consultas.js') }}">
+    </script>
+
 </body>
 
 </html>
