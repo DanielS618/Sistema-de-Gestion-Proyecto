@@ -12,6 +12,7 @@ from app.routes.inscripciones import inscripciones_bp
 from app.routes.reportes import reportes_bp
 
 from app.utils.auth import generar_token_csrf
+from app.services.dashboard_service import obtener_dashboard
 
 
 def create_app():
@@ -55,7 +56,22 @@ def create_app():
 
     @app.route("/")
     def inicio():
-        return render_template("index.html")
+
+        usuario_id = session.get("usuario_id")
+
+        if usuario_id is None:
+
+            return render_template("index.html")
+
+        datos = obtener_dashboard(
+            usuario_id,
+            session.get("rol")
+        )
+
+        return render_template(
+            "index.html",
+            dashboard=datos
+        )
 
     @app.route("/test-db")
     def test_db():

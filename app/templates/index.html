@@ -1,69 +1,688 @@
+
 {% extends "base.html" %}
+
+{% block titulo %}Inicio | Gestión de Eventos{% endblock %}
+
+{% block estilos %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+{% endblock %}
+
+
+{% macro indicador(icono, etiqueta, valor, color='azul') %}
+
+<div class="tarjeta dashboard-indicador">
+
+    <div class="indicador-icono {{ color }}">
+        <i data-lucide="{{ icono }}"></i>
+    </div>
+
+    <span>{{ etiqueta }}</span>
+
+    <strong>{{ valor }}</strong>
+
+</div>
+
+{% endmacro %}
+
+
+{% macro evento_proximo(evento) %}
+
+<a class="evento-proximo"
+   href="{{ url_for('eventos.detalle', id_evento=evento.id_evento) }}">
+
+    <div class="evento-fecha">
+
+        <strong>{{ evento.fecha_inicio.strftime('%d') }}</strong>
+
+        <span>{{ evento.fecha_inicio.strftime('%m/%Y') }}</span>
+
+    </div>
+
+    <div class="evento-proximo-info">
+
+        <strong>{{ evento.titulo }}</strong>
+
+        <span>
+            <i data-lucide="map-pin"></i>
+            {{ evento.ubicacion }}
+        </span>
+
+        <small>
+            {{ evento.cupos_disponibles }} cupos libres
+        </small>
+
+    </div>
+
+    <i data-lucide="chevron-right"></i>
+
+</a>
+
+{% endmacro %}
+
 
 {% block contenido %}
 
-<section class="tarjeta centrado">
+{% set rol = session.get('rol') %}
 
-    <h1>Sistema de Gestión de Eventos</h1>
+{% if session.get('usuario_id') %}
 
-    {% if session.get('usuario_id') %}
+<div class="dashboard">
 
-        <p>Bienvenido, {{ session.get('nombre') }}.</p>
+    <!-- Bienvenida -->
 
-    {% else %}
+    <section class="dashboard-hero">
+
+        <div class="hero-contenido">
+
+            <span class="hero-etiqueta">
+
+                PANEL DE {{ rol | upper }}
+
+            </span>
+
+            <h1>
+
+                ¡Hola, {{ session.get('nombre', '').split()[0] }}!
+
+            </h1>
+
+            {% if rol == 'Participante' %}
+
+                <p>
+
+                    Descubre nuevas experiencias,
+                    encuentra eventos y administra
+                    tus inscripciones.
+
+                </p>
+
+                <a class="boton hero-boton"
+                   href="{{ url_for('inscripciones.disponibles') }}">
+
+                    <i data-lucide="search"></i>
+
+                    Explorar eventos
+
+                </a>
+
+            {% else %}
+
+                <p>
+
+                    Organiza tus actividades y consulta
+                    el rendimiento de tus eventos
+                    desde un solo lugar.
+
+                </p>
+
+                <a class="boton hero-boton"
+                   href="{{ url_for('eventos.nuevo') }}">
+
+                    <i data-lucide="plus"></i>
+
+                    Crear evento
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="hero-ilustracion">
+
+            <i data-lucide="calendar-check"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- Indicadores -->
+
+    <section class="dashboard-indicadores">
+
+        {% if rol == 'Administrador' %}
+
+            {{ indicador(
+                'users-round',
+                'Usuarios registrados',
+                dashboard.total_usuarios
+            ) }}
+
+            {{ indicador(
+                'calendar-days',
+                'Total de eventos',
+                dashboard.total_eventos,
+                'violeta'
+            ) }}
+
+            {{ indicador(
+                'ticket',
+                'Inscripciones activas',
+                dashboard.inscritos,
+                'verde'
+            ) }}
+
+            {{ indicador(
+                'chart-pie',
+                'Ocupación actual',
+                dashboard.ocupacion ~ '%',
+                'naranja'
+            ) }}
+
+        {% elif rol == 'Organizador' %}
+
+            {{ indicador(
+                'calendar-days',
+                'Mis eventos',
+                dashboard.total_eventos
+            ) }}
+
+            {{ indicador(
+                'activity',
+                'Eventos publicados',
+                dashboard.publicados,
+                'violeta'
+            ) }}
+
+            {{ indicador(
+                'ticket',
+                'Inscripciones activas',
+                dashboard.inscritos,
+                'verde'
+            ) }}
+
+            {{ indicador(
+                'chart-pie',
+                'Ocupación actual',
+                dashboard.ocupacion ~ '%',
+                'naranja'
+            ) }}
+
+        {% else %}
+
+            {{ indicador(
+                'calendar-days',
+                'Eventos disponibles',
+                dashboard.disponibles
+            ) }}
+
+            {{ indicador(
+                'ticket',
+                'Inscripciones activas',
+                dashboard.inscripciones,
+                'violeta'
+            ) }}
+
+            {{ indicador(
+                'clock',
+                'Mis próximos eventos',
+                dashboard.total_proximas,
+                'naranja'
+            ) }}
+
+            {{ indicador(
+                'check-circle',
+                'Eventos completados',
+                dashboard.completados,
+                'verde'
+            ) }}
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="dashboard-bento">
+
+        {% if rol in ('Administrador', 'Organizador') %}
+
+        <!-- Gráfico principal -->
+
+        <article class="tarjeta bento-doble">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>Inscripciones y capacidad</h2>
+
+                    <p>Eventos publicados con más inscripciones.</p>
+
+                </div>
+
+                <i data-lucide="chart-no-axes-combined"></i>
+
+            </div>
+
+            {% if dashboard.grafico.etiquetas %}
+
+                <div class="chart-container">
+
+                    <canvas id="grafico-inscripciones"
+                            role="img"
+                            aria-label="Gráfico de inscripciones y capacidad">
+                    </canvas>
+
+                </div>
+
+                <script type="application/json"
+                        id="datos-inscripciones">
+
+                    {{ dashboard.grafico | tojson }}
+
+                </script>
+
+            {% else %}
+
+                <div class="dashboard-vacio">
+
+                    <i data-lucide="chart-no-axes-combined"></i>
+
+                    <p>No hay eventos publicados.</p>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+
+        <!-- Estados -->
+
+        <article class="tarjeta">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>Estado de eventos</h2>
+
+                    <p>Distribución general.</p>
+
+                </div>
+
+            </div>
+
+            {% for estado, cantidad in dashboard.estados.items() %}
+
+                <div class="estado-dashboard">
+
+                    <div>
+
+                        <span>{{ estado }}</span>
+
+                        <strong>{{ cantidad }}</strong>
+
+                    </div>
+
+                    <progress
+                        class="barra-cupos"
+                        value="{{ cantidad }}"
+                        max="{{ dashboard.total_eventos or 1 }}">
+                    </progress>
+
+                </div>
+
+            {% endfor %}
+
+        </article>
+
+        {% endif %}
+
+
+        <!-- Próximos eventos -->
+
+        <article class="tarjeta bento-doble">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>
+
+                        {% if rol == 'Participante' %}
+
+                            Eventos para descubrir
+
+                        {% else %}
+
+                            Próximos eventos
+
+                        {% endif %}
+
+                    </h2>
+
+                    <p>Actividades programadas.</p>
+
+                </div>
+
+                <a href="{{ url_for(
+                    'inscripciones.disponibles'
+                    if rol == 'Participante'
+                    else 'eventos.lista'
+                ) }}">
+
+                    Ver todos
+
+                </a>
+
+            </div>
+
+            {% for evento in dashboard.proximos %}
+
+                {{ evento_proximo(evento) }}
+
+            {% else %}
+
+                <div class="dashboard-vacio">
+
+                    <i data-lucide="calendar-days"></i>
+
+                    <p>No hay próximos eventos disponibles.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </article>
+
+
+        {% if rol == 'Administrador' %}
+
+        <!-- Distribución de usuarios -->
+
+        <article class="tarjeta">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>Usuarios</h2>
+
+                    <p>Distribución por rol.</p>
+
+                </div>
+
+            </div>
+
+            {% if dashboard.total_usuarios %}
+
+                <div class="chart-container chart-dona">
+
+                    <canvas id="grafico-usuarios"
+                            role="img"
+                            aria-label="Distribución de usuarios por rol">
+                    </canvas>
+
+                </div>
+
+                <script type="application/json"
+                        id="datos-usuarios">
+
+                    {{ dashboard.roles | tojson }}
+
+                </script>
+
+            {% endif %}
+
+            {% for nombre_rol, cantidad in dashboard.roles.items() %}
+
+                <div class="rol-dashboard">
+
+                    <span>{{ nombre_rol }}</span>
+
+                    <strong>{{ cantidad }}</strong>
+
+                </div>
+
+            {% endfor %}
+
+        </article>
+
+        {% elif rol == 'Participante' %}
+
+        <!-- Agenda personal -->
+
+        <article class="tarjeta">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>Mi agenda</h2>
+
+                    <p>Tus próximas inscripciones.</p>
+
+                </div>
+
+            </div>
+
+            {% for evento in dashboard.proximas_inscripciones %}
+
+                {{ evento_proximo(evento) }}
+
+            {% else %}
+
+                <div class="dashboard-vacio">
+
+                    <i data-lucide="calendar-clock"></i>
+
+                    <p>No tienes eventos próximos.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </article>
+
+        {% endif %}
+
+
+        <!-- Accesos rápidos -->
+
+        <article class="tarjeta bento-completo">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <h2>Accesos rápidos</h2>
+
+                    <p>Accede a las funciones principales.</p>
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-accesos">
+
+                {% if rol in ('Administrador', 'Organizador') %}
+
+                    <a href="{{ url_for('eventos.lista') }}">
+
+                        <i data-lucide="calendar-days"></i>
+
+                        Gestionar eventos
+
+                    </a>
+
+                    <a href="{{ url_for('eventos.nuevo') }}">
+
+                        <i data-lucide="calendar-plus"></i>
+
+                        Nuevo evento
+
+                    </a>
+
+                    <a href="{{ url_for('reportes.resumen') }}">
+
+                        <i data-lucide="chart-pie"></i>
+
+                        Reportes
+
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('inscripciones.disponibles') }}">
+
+                        <i data-lucide="search"></i>
+
+                        Explorar eventos
+
+                    </a>
+
+                    <a href="{{ url_for('inscripciones.mis_inscripciones') }}">
+
+                        <i data-lucide="ticket"></i>
+
+                        Mis inscripciones
+
+                    </a>
+
+                {% endif %}
+
+                {% if rol == 'Administrador' %}
+
+                    <a href="{{ url_for('auth.usuarios') }}">
+
+                        <i data-lucide="users-round"></i>
+
+                        Usuarios
+
+                    </a>
+
+                {% endif %}
+
+                <a href="{{ url_for('auth.perfil') }}">
+
+                    <i data-lucide="user-round"></i>
+
+                    Mi perfil
+
+                </a>
+
+            </div>
+
+        </article>
+
+    </section>
+
+</div>
+
+{% else %}
+
+<!-- Inicio público -->
+
+<section class="dashboard-hero hero-publico">
+
+    <div class="hero-contenido">
+
+        <span class="hero-etiqueta">
+
+            SISTEMA DE GESTIÓN DE EVENTOS
+
+        </span>
+
+        <h1>Organiza. Conecta. Participa.</h1>
 
         <p>
-            Organiza eventos, descubre actividades
-            y administra tus inscripciones.
+
+            Descubre y administra eventos,
+            controla inscripciones y consulta
+            estadísticas desde una sola plataforma.
+
         </p>
 
-    {% endif %}
+        <div class="hero-acciones">
 
-
-    {% if session.get('rol') in ('Organizador', 'Administrador') %}
-
-        <p>
-            <a class="boton"
-               href="{{ url_for('eventos.lista') }}">
-                Ir a mis eventos
-            </a>
-
-            <a class="boton boton-secundario"
-               href="{{ url_for('reportes.resumen') }}">
-                Ver reportes
-            </a>
-        </p>
-
-    {% elif session.get('rol') == 'Participante' %}
-
-        <p>
-            <a class="boton"
-               href="{{ url_for('inscripciones.disponibles') }}">
-                Ver eventos disponibles
-            </a>
-
-            <a class="boton boton-secundario"
-               href="{{ url_for('inscripciones.mis_inscripciones') }}">
-                Mis inscripciones
-            </a>
-        </p>
-
-    {% else %}
-
-        <p>
-            <a class="boton"
+            <a class="boton hero-boton"
                href="{{ url_for('auth.login') }}">
+
                 Iniciar sesión
+
             </a>
 
-            <a class="boton boton-secundario"
+            <a class="boton hero-boton-outline"
                href="{{ url_for('auth.registro') }}">
-                Crear cuenta
-            </a>
-        </p>
 
-    {% endif %}
+                Crear cuenta
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-ilustracion">
+
+        <i data-lucide="calendar-check"></i>
+
+    </div>
 
 </section>
+
+<section class="public-caracteristicas">
+
+    {% for icono, titulo, descripcion in [
+
+        (
+            'calendar-days',
+            'Gestión de eventos',
+            'Organiza y administra actividades fácilmente.'
+        ),
+
+        (
+            'ticket',
+            'Inscripciones',
+            'Participa en eventos y consulta tus registros.'
+        ),
+
+        (
+            'chart-no-axes-combined',
+            'Estadísticas',
+            'Consulta la ocupación y el rendimiento de los eventos.'
+        )
+
+    ] %}
+
+        <article class="tarjeta">
+
+            <div class="indicador-icono azul">
+
+                <i data-lucide="{{ icono }}"></i>
+
+            </div>
+
+            <h2>{{ titulo }}</h2>
+
+            <p>{{ descripcion }}</p>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{% if session.get('rol') in ('Administrador', 'Organizador') %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        defer></script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"
+        defer></script>
+
+{% endif %}
 
 {% endblock %}

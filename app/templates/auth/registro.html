@@ -1,78 +1,206 @@
-{% extends "base.html" %}
 
-{% block titulo %}Registro de usuario{% endblock %}
+{% extends "auth/base_auth.html" %}
 
-{% block contenido %}
+{% block titulo %}
+    Crear cuenta | Gestión de Eventos
+{% endblock %}
 
-<section class="tarjeta auth-tarjeta">
 
-    <h1>Crear cuenta</h1>
-    <p>Completa tus datos para registrarte en el sistema.</p>
+{% block formulario %}
 
-    <form method="POST"
-          action="{{ url_for('auth.registro') }}"
-          class="auth-formulario"
-          id="form-registro">
+<div class="auth-intro">
 
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
+    <span class="auth-etiqueta">COMIENZA AHORA</span>
 
-        <div class="campo">
-            <label for="nombre">Nombre completo</label>
+    <h1>Crea tu cuenta</h1>
 
-            <input type="text" id="nombre" name="nombre"
-                   minlength="2" maxlength="100"
-                   value="{{ request.form.get('nombre', '') }}"
-                   autocomplete="name" required>
-        </div>
+    <p>
 
-        <div class="campo">
-            <label for="correo">Correo electrónico</label>
+        Regístrate para descubrir eventos
+        y participar en nuevas actividades.
 
-            <input type="email" id="correo" name="correo"
-                   maxlength="150"
-                   value="{{ request.form.get('correo', '') }}"
-                   autocomplete="email" required>
-        </div>
-
-        <div class="campo">
-            <label for="contrasena">Contraseña</label>
-
-            <input type="password" id="contrasena"
-                   name="contrasena"
-                   minlength="8" maxlength="128"
-                   autocomplete="new-password" required>
-
-            <small>Mínimo 8 caracteres.</small>
-        </div>
-
-        <div class="campo">
-            <label for="confirmacion">Confirmar contraseña</label>
-
-            <input type="password" id="confirmacion"
-                   name="confirmacion"
-                   minlength="8" maxlength="128"
-                   autocomplete="new-password" required>
-        </div>
-
-        <p id="error-contrasena" class="auth-error"
-           role="alert" hidden>
-            Las contraseñas no coinciden.
-        </p>
-
-        <button type="submit" class="boton">
-            Crear cuenta
-        </button>
-
-    </form>
-
-    <p class="centrado">
-        ¿Ya tienes una cuenta?
-        <a href="{{ url_for('auth.login') }}">
-            Inicia sesión
-        </a>
     </p>
 
-</section>
+</div>
+
+
+<form method="POST"
+      action="{{ url_for('auth.registro') }}"
+      class="auth-formulario"
+      id="form-registro">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+
+    <div class="campo">
+
+        <label for="nombre">
+
+            Nombre completo
+
+        </label>
+
+        <div class="auth-input">
+
+            <i data-lucide="user-round"></i>
+
+            <input type="text"
+                   id="nombre"
+                   name="nombre"
+                   minlength="2"
+                   maxlength="100"
+                   placeholder="Tu nombre completo"
+                   value="{{ request.form.get('nombre', '') }}"
+                   autocomplete="name"
+                   required>
+
+        </div>
+
+    </div>
+
+
+    <div class="campo">
+
+        <label for="correo">
+
+            Correo electrónico
+
+        </label>
+
+        <div class="auth-input">
+
+            <i data-lucide="mail"></i>
+
+            <input type="email"
+                   id="correo"
+                   name="correo"
+                   maxlength="150"
+                   placeholder="correo@ejemplo.com"
+                   value="{{ request.form.get('correo', '') }}"
+                   autocomplete="email"
+                   required>
+
+        </div>
+
+    </div>
+
+
+    <div class="campo">
+
+        <label for="contrasena">
+
+            Contraseña
+
+        </label>
+
+        <div class="auth-input auth-input-password">
+
+            <i data-lucide="lock-keyhole"></i>
+
+            <input type="password"
+                   id="contrasena"
+                   name="contrasena"
+                   minlength="8"
+                   maxlength="128"
+                   placeholder="Crea una contraseña"
+                   autocomplete="new-password"
+                   aria-describedby="requisitos-contrasena"
+                   required>
+
+            <button type="button"
+                    class="password-toggle"
+                    data-password-toggle="contrasena"
+                    aria-label="Mostrar contraseña"
+                    aria-controls="contrasena"
+                    aria-pressed="false">
+
+                <i data-lucide="eye"></i>
+
+            </button>
+
+        </div>
+
+        <small id="requisitos-contrasena">
+
+            Mínimo 8 caracteres.
+
+        </small>
+
+    </div>
+
+
+    <div class="campo">
+
+        <label for="confirmacion">
+
+            Confirmar contraseña
+
+        </label>
+
+        <div class="auth-input auth-input-password">
+
+            <i data-lucide="lock-keyhole"></i>
+
+            <input type="password"
+                   id="confirmacion"
+                   name="confirmacion"
+                   minlength="8"
+                   maxlength="128"
+                   placeholder="Repite tu contraseña"
+                   autocomplete="new-password"
+                   aria-describedby="error-contrasena"
+                   required>
+
+            <button type="button"
+                    class="password-toggle"
+                    data-password-toggle="confirmacion"
+                    aria-label="Mostrar contraseña"
+                    aria-controls="confirmacion"
+                    aria-pressed="false">
+
+                <i data-lucide="eye"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <p id="error-contrasena"
+       class="auth-error"
+       role="alert"
+       hidden>
+
+        Las contraseñas no coinciden.
+
+    </p>
+
+
+    <button type="submit"
+            class="boton auth-submit">
+
+        Crear cuenta
+
+        <i data-lucide="arrow-right"></i>
+
+    </button>
+
+</form>
+
+
+<div class="auth-alternativa">
+
+    ¿Ya tienes una cuenta?
+
+    <a href="{{ url_for('auth.login') }}">
+
+        Inicia sesión
+
+    </a>
+
+</div>
 
 {% endblock %}

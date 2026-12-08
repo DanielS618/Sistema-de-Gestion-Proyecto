@@ -1,51 +1,126 @@
-{% extends "base.html" %}
 
-{% block titulo %}Iniciar sesión{% endblock %}
+{% extends "auth/base_auth.html" %}
 
-{% block contenido %}
+{% block titulo %}
+    Iniciar sesión | Gestión de Eventos
+{% endblock %}
 
-<section class="tarjeta auth-tarjeta">
 
-    <h1>Iniciar sesión</h1>
+{% block formulario %}
+
+<div class="auth-intro">
+
+    <span class="auth-etiqueta">BIENVENIDO</span>
+
+    <h1>Bienvenido de nuevo</h1>
+
     <p>Ingresa tus credenciales para acceder al sistema.</p>
 
-    <form method="POST" action="{{ url_for('auth.login') }}"
-          class="auth-formulario">
+</div>
 
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
 
-        <div class="campo">
-            <label for="correo">Correo electrónico</label>
+<form method="POST"
+      action="{{ url_for('auth.login') }}"
+      class="auth-formulario">
 
-            <input type="email" id="correo" name="correo"
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+
+    <div class="campo">
+
+        <label for="correo">
+
+            Correo electrónico
+
+        </label>
+
+        <div class="auth-input">
+
+            <i data-lucide="mail"></i>
+
+            <input type="email"
+                   id="correo"
+                   name="correo"
                    maxlength="150"
+                   placeholder="correo@ejemplo.com"
                    value="{{ request.form.get('correo', '') }}"
-                   autocomplete="email" required>
+                   autocomplete="email"
+                   required>
+
         </div>
 
-        <div class="campo">
-            <label for="contrasena">Contraseña</label>
+    </div>
 
-            <input type="password" id="contrasena"
+
+    <div class="campo">
+
+        <label for="contrasena">
+
+            Contraseña
+
+        </label>
+
+        <div class="auth-input auth-input-password">
+
+            <i data-lucide="lock-keyhole"></i>
+
+            <input type="password"
+                   id="contrasena"
                    name="contrasena"
                    maxlength="128"
-                   autocomplete="current-password" required>
+                   placeholder="Ingresa tu contraseña"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="button"
+                    class="password-toggle"
+                    data-password-toggle="contrasena"
+                    aria-label="Mostrar contraseña"
+                    aria-controls="contrasena"
+                    aria-pressed="false">
+
+                <i data-lucide="eye"></i>
+
+            </button>
+
         </div>
 
-        <button type="submit" class="boton">
-            Iniciar sesión
-        </button>
+    </div>
 
-    </form>
 
-    <p class="centrado">
-        ¿No tienes una cuenta?
-        <a href="{{ url_for('auth.registro') }}">
-            Regístrate aquí
-        </a>
-    </p>
+    <button type="submit"
+            class="boton auth-submit">
 
-</section>
+        Iniciar sesión
+
+        <i data-lucide="arrow-right"></i>
+
+    </button>
+
+</form>
+
+
+<div class="auth-alternativa">
+
+    ¿No tienes una cuenta?
+
+    <a href="{{ url_for('auth.registro') }}">
+
+        Regístrate
+
+    </a>
+
+</div>
+
+
+<div class="auth-seguridad">
+
+    <i data-lucide="shield-check"></i>
+
+    Tus credenciales se gestionan de forma segura.
+
+</div>
 
 {% endblock %}

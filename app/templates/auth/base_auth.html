@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block titulo %}Gestión de Eventos{% endblock %}
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/layout.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-layout">
+
+        <!-- Panel izquierdo -->
+
+        <section class="auth-panel-formulario">
+
+            <header class="auth-header">
+
+                <a href="{{ url_for('inicio') }}"
+                   class="auth-brand">
+
+                    <div class="brand-icon">
+
+                        <i data-lucide="calendar-check"></i>
+
+                    </div>
+
+                    <span>Gestión de Eventos</span>
+
+                </a>
+
+                <a href="{{ url_for('inicio') }}"
+                   class="auth-volver">
+
+                    <i data-lucide="arrow-left"></i>
+
+                    Inicio
+
+                </a>
+
+            </header>
+
+
+            <div class="auth-contenido">
+
+                <div class="auth-form-wrapper">
+
+                    {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                        {% for categoria, mensaje in mensajes %}
+
+                            <div class="alerta alerta-{{ categoria }}"
+                                 role="alert">
+
+                                {{ mensaje }}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% endwith %}
+
+
+                    {% block formulario %}{% endblock %}
+
+                </div>
+
+            </div>
+
+
+            <footer class="auth-footer">
+
+                Universidad Fidélitas · 2026
+
+            </footer>
+
+        </section>
+
+
+        <!-- Panel derecho -->
+
+        <aside class="auth-panel-visual">
+
+            <div class="auth-visual-contenido">
+
+                <div class="auth-visual-etiqueta">
+
+                    <i data-lucide="sparkles"></i>
+
+                    TU ESPACIO DE GESTIÓN
+
+                </div>
+
+
+                <!-- Ilustración -->
+
+                <div class="auth-ilustracion">
+
+                    <svg viewBox="0 0 320 280"
+                         aria-hidden="true">
+
+                        <circle cx="160" cy="140" r="125"
+                                fill="#ffffff"
+                                opacity=".05"/>
+
+                        <circle cx="160" cy="140" r="105"
+                                fill="#ffffff"
+                                opacity=".07"/>
+
+                        <g transform="rotate(-9 160 140)">
+
+                            <rect x="65" y="52"
+                                  width="190" height="172"
+                                  rx="20"
+                                  fill="#ffffff"/>
+
+                            <path d="M65 72 Q65 52 85 52
+                                     H235 Q255 52 255 72
+                                     V94 H65Z"
+                                  fill="#60a5fa"/>
+
+                            <rect x="100" y="37"
+                                  width="12" height="35"
+                                  rx="6"
+                                  fill="#dbeafe"/>
+
+                            <rect x="207" y="37"
+                                  width="12" height="35"
+                                  rx="6"
+                                  fill="#dbeafe"/>
+
+                            {% for fila in range(3) %}
+
+                                {% for columna in range(4) %}
+
+                                    <rect
+                                        x="{{ 85 + columna * 41 }}"
+                                        y="{{ 112 + fila * 34 }}"
+                                        width="28"
+                                        height="23"
+                                        rx="5"
+                                        fill="{{ '#2563eb' if fila == 1 and columna == 2 else '#dbeafe' }}"/>
+
+                                {% endfor %}
+
+                            {% endfor %}
+
+                        </g>
+
+                        <circle cx="248" cy="211"
+                                r="39"
+                                fill="#2563eb"
+                                stroke="#14233e"
+                                stroke-width="6"/>
+
+                        <path d="M230 211 L242 223 L265 196"
+                              stroke="#ffffff"
+                              stroke-width="7"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"/>
+
+                    </svg>
+
+                </div>
+
+
+                <h2>Organiza. Conecta. Participa.</h2>
+
+                <p>
+
+                    Todos tus eventos en un solo lugar.
+                    Una plataforma diseñada para simplificar
+                    la organización y participación.
+
+                </p>
+
+
+                <div class="auth-caracteristicas">
+
+                    <div class="auth-caracteristica">
+
+                        <div class="auth-feature-icon">
+
+                            <i data-lucide="calendar-days"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Gestión de eventos</strong>
+
+                            <span>
+                                Organiza actividades fácilmente.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="auth-caracteristica">
+
+                        <div class="auth-feature-icon">
+
+                            <i data-lucide="users-round"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Control de participantes</strong>
+
+                            <span>
+                                Administra inscripciones y cupos.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="auth-caracteristica">
+
+                        <div class="auth-feature-icon">
+
+                            <i data-lucide="chart-pie"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Estadísticas y reportes</strong>
+
+                            <span>
+                                Consulta el rendimiento de tus eventos.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            defer></script>
+
+    <script src="{{ url_for('static', filename='js/layout.js') }}"
+            defer></script>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"
+            defer></script>
+
+</body>
+
+</html>
