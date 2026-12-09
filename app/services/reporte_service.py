@@ -59,17 +59,43 @@ def obtener_filas(usuario_id, rol):
     return list(map(_fila_desde_registro, registros))
 
 
-def contar_participantes_unicos(usuario_id, rol):
-    """Personas distintas con al menos una inscripción activa."""
+
+def contar_participantes_unicos(
+    usuario_id,
+    rol,
+    ids_eventos=None
+):
+    """Personas distintas con inscripciones activas."""
+
+    if ids_eventos is not None and not ids_eventos:
+        return 0
+
     consulta = (
         select(func.count(distinct(Inscripcion.usuario_id)))
         .select_from(Inscripcion)
-        .join(Evento, Evento.id_evento == Inscripcion.evento_id)
-        .where(Inscripcion.estado == INSCRIPCION_ACTIVA)
+        .join(
+            Evento,
+            Evento.id_evento == Inscripcion.evento_id
+        )
+        .where(
+            Inscripcion.estado == INSCRIPCION_ACTIVA
+        )
     )
+
     if rol != ROL_ADMIN:
-        consulta = consulta.where(Evento.organizador_id == usuario_id)
+
+        consulta = consulta.where(
+            Evento.organizador_id == usuario_id
+        )
+
+    if ids_eventos is not None:
+
+        consulta = consulta.where(
+            Evento.id_evento.in_(ids_eventos)
+        )
+
     return db.session.execute(consulta).scalar_one()
+
 
 
 def datos_resumen(usuario_id, rol):
